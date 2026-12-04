@@ -1,0 +1,185 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Material_dress"]
+albedo_color = Color(0.27, 0.13, 0.29, 1)
+
+[sub_resource type="StandardMaterial3D" id="Material_shawl"]
+albedo_color = Color(0.33, 0.37, 0.21, 1)
+
+[sub_resource type="StandardMaterial3D" id="Material_linen"]
+albedo_color = Color(0.78, 0.7, 0.54, 1)
+
+[sub_resource type="StandardMaterial3D" id="Material_skin"]
+albedo_color = Color(0.68, 0.45, 0.34, 1)
+
+[sub_resource type="StandardMaterial3D" id="Material_hair"]
+albedo_color = Color(0.71, 0.71, 0.69, 1)
+
+[sub_resource type="StandardMaterial3D" id="Material_wood"]
+albedo_color = Color(0.25, 0.15, 0.09, 1)
+
+[sub_resource type="CylinderMesh" id="Mesh_skirt"]
+material = SubResource("Material_dress")
+top_radius = 0.22
+bottom_radius = 0.36
+height = 0.86
+radial_segments = 8
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_bodice"]
+material = SubResource("Material_dress")
+top_radius = 0.26
+bottom_radius = 0.22
+height = 0.43
+radial_segments = 8
+rings = 0
+
+[sub_resource type="SphereMesh" id="Mesh_shawl"]
+material = SubResource("Material_shawl")
+radius = 0.32
+height = 0.29
+radial_segments = 8
+rings = 4
+
+[sub_resource type="BoxMesh" id="Mesh_apron"]
+material = SubResource("Material_linen")
+size = Vector3(0.33, 0.58, 0.055)
+
+[sub_resource type="CylinderMesh" id="Mesh_sleeve"]
+material = SubResource("Material_dress")
+top_radius = 0.1
+bottom_radius = 0.07
+height = 0.37
+radial_segments = 8
+rings = 0
+
+[sub_resource type="SphereMesh" id="Mesh_skin"]
+material = SubResource("Material_skin")
+radius = 0.165
+height = 0.36
+radial_segments = 8
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_hair"]
+material = SubResource("Material_hair")
+radius = 0.17
+height = 0.28
+radial_segments = 8
+rings = 6
+
+[sub_resource type="BoxMesh" id="Mesh_wood"]
+material = SubResource("Material_wood")
+size = Vector3(0.12, 0.12, 0.12)
+
+[sub_resource type="CylinderMesh" id="Mesh_cane"]
+material = SubResource("Material_wood")
+top_radius = 0.024
+bottom_radius = 0.019
+height = 0.94
+radial_segments = 6
+rings = 0
+
+[sub_resource type="CapsuleShape3D" id="Shape_grandmother"]
+radius = 0.29
+height = 1.77
+
+[node name="Grandmother" type="StaticBody3D"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.885, 0)
+shape = SubResource("Shape_grandmother")
+
+[node name="Skirt" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.5, 0)
+scale = Vector3(1, 1, 0.72)
+mesh = SubResource("Mesh_skirt")
+
+[node name="Bodice" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.06, 0)
+scale = Vector3(1, 1, 0.74)
+mesh = SubResource("Mesh_bodice")
+
+[node name="Apron" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.65, 0.183)
+rotation = Vector3(-0.109, 0, 0)
+mesh = SubResource("Mesh_apron")
+
+[node name="Shawl" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.254, 0.024)
+scale = Vector3(1, 1, 0.7)
+mesh = SubResource("Mesh_shawl")
+
+[node name="RightSleeve" type="MeshInstance3D" parent="."]
+position = Vector3(-0.262, 1.06, 0.095)
+rotation = Vector3(-0.38, 0, -0.18)
+mesh = SubResource("Mesh_sleeve")
+
+[node name="LeftSleeve" type="MeshInstance3D" parent="."]
+position = Vector3(0.269, 1.06, 0.007)
+rotation = Vector3(-0.05, 0, 0.18)
+mesh = SubResource("Mesh_sleeve")
+
+[node name="RightHand" type="MeshInstance3D" parent="."]
+position = Vector3(-0.303, 0.91, 0.162)
+scale = Vector3(0.31, 0.33, 0.31)
+mesh = SubResource("Mesh_skin")
+
+[node name="LeftHand" type="MeshInstance3D" parent="."]
+position = Vector3(0.3, 0.875, 0.016)
+scale = Vector3(0.31, 0.33, 0.31)
+mesh = SubResource("Mesh_skin")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.47, 0.036)
+mesh = SubResource("Mesh_skin")
+
+[node name="Hair" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.572, 0.003)
+mesh = SubResource("Mesh_hair")
+
+[node name="HairBun" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.61, -0.14)
+scale = Vector3(0.54, 0.58, 0.58)
+mesh = SubResource("Mesh_hair")
+
+[node name="Nose" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.469, 0.2)
+scale = Vector3(0.24, 0.21, 0.26)
+mesh = SubResource("Mesh_skin")
+
+[node name="RightEye" type="MeshInstance3D" parent="."]
+position = Vector3(-0.057, 1.506, 0.181)
+scale = Vector3(0.32, 0.14, 0.12)
+mesh = SubResource("Mesh_wood")
+
+[node name="LeftEye" type="MeshInstance3D" parent="."]
+position = Vector3(0.057, 1.506, 0.181)
+scale = Vector3(0.32, 0.14, 0.12)
+mesh = SubResource("Mesh_wood")
+
+[node name="RightShoe" type="MeshInstance3D" parent="."]
+position = Vector3(-0.12, 0.06, 0.08)
+scale = Vector3(1.0, 1.0, 1.6)
+mesh = SubResource("Mesh_wood")
+
+[node name="LeftShoe" type="MeshInstance3D" parent="."]
+position = Vector3(0.12, 0.06, 0.08)
+scale = Vector3(1.0, 1.0, 1.6)
+mesh = SubResource("Mesh_wood")
+
+[node name="Cane" type="MeshInstance3D" parent="."]
+position = Vector3(-0.33, 0.47, 0.19)
+rotation = Vector3(-0.06, 0, -0.065)
+mesh = SubResource("Mesh_cane")
+
+[node name="CaneHandle" type="MeshInstance3D" parent="."]
+position = Vector3(-0.301, 0.943, 0.17)
+scale = Vector3(0.94, 0.32, 0.35)
+mesh = SubResource("Mesh_wood")
+
+[node name="NameLabel" type="Label3D" parent="."]
+position = Vector3(0, 1.96, 0)
+billboard = 1
+text = "Бабушка"
+font_size = 56
+pixel_size = 0.004

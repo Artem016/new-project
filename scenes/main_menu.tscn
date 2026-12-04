@@ -1,0 +1,146 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/main_menu.gd" id="1_menu"]
+[ext_resource type="PackedScene" path="res://characters/knights/knight.tscn" id="2_knight"]
+
+[sub_resource type="Environment" id="Environment_menu"]
+background_mode = 1
+background_color = Color(0.047, 0.063, 0.080, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.70, 0.80, 1, 1)
+ambient_light_energy = 0.43
+
+[sub_resource type="StandardMaterial3D" id="Material_stone"]
+albedo_color = Color(0.15, 0.18, 0.22, 1)
+roughness = 0.89
+
+[sub_resource type="CylinderMesh" id="Mesh_plinth"]
+material = SubResource("Material_stone")
+top_radius = 1.03
+bottom_radius = 1.15
+height = 0.13
+radial_segments = 16
+rings = 0
+
+[sub_resource type="StyleBoxFlat" id="Style_start"]
+bg_color = Color(0.17, 0.14, 0.10, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.61, 0.48, 0.31, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[sub_resource type="StyleBoxFlat" id="Style_start_hover"]
+bg_color = Color(0.28, 0.22, 0.14, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.78, 0.65, 0.43, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[sub_resource type="StyleBoxFlat" id="Style_start_pressed"]
+bg_color = Color(0.12, 0.10, 0.07, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[sub_resource type="StyleBoxFlat" id="Style_start_focus"]
+draw_center = false
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.87, 0.72, 0.48, 0.66)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+expand_margin_left = 4.0
+expand_margin_top = 4.0
+expand_margin_right = 4.0
+expand_margin_bottom = 4.0
+
+[node name="MainMenu" type="Node3D"]
+script = ExtResource("1_menu")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_menu")
+
+[node name="KeyLight" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.74, -0.68, 0)
+light_color = Color(1.0, 0.91, 0.78, 1)
+light_energy = 1.22
+shadow_enabled = true
+
+[node name="RimLight" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.36, 2.45, 0)
+light_color = Color(0.55, 0.72, 1.0, 1)
+light_energy = 0.88
+
+[node name="Plinth" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.065, 0)
+mesh = SubResource("Mesh_plinth")
+
+[node name="Knight" parent="." instance=ExtResource("2_knight")]
+rotation = Vector3(0, -0.26, 0)
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(0, 1.48, 4.7)
+rotation = Vector3(-0.145, 0, 0)
+current = true
+fov = 37.0
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Actions" type="HBoxContainer" parent="HUD"]
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -306.0
+offset_top = -111.0
+offset_right = 306.0
+offset_bottom = -45.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="LoadButton" type="Button" parent="HUD/Actions"]
+custom_minimum_size = Vector2(296, 66)
+size_flags_horizontal = 3
+disabled = true
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.98, 0.92, 0.80, 1)
+theme_override_colors/font_disabled_color = Color(0.60, 0.59, 0.55, 1)
+theme_override_font_sizes/font_size = 25
+theme_override_styles/normal = SubResource("Style_start")
+theme_override_styles/hover = SubResource("Style_start_hover")
+theme_override_styles/pressed = SubResource("Style_start_pressed")
+theme_override_styles/disabled = SubResource("Style_start_pressed")
+theme_override_styles/focus = SubResource("Style_start_focus")
+text = "Загрузить сохранение"
+
+[node name="StartButton" type="Button" parent="HUD/Actions"]
+custom_minimum_size = Vector2(296, 66)
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.98, 0.92, 0.80, 1)
+theme_override_font_sizes/font_size = 25
+theme_override_styles/normal = SubResource("Style_start")
+theme_override_styles/hover = SubResource("Style_start_hover")
+theme_override_styles/pressed = SubResource("Style_start_pressed")
+theme_override_styles/focus = SubResource("Style_start_focus")
+text = "Новая игра"
+
+[connection signal="pressed" from="HUD/Actions/LoadButton" to="." method="_on_load_button_pressed"]
+[connection signal="pressed" from="HUD/Actions/StartButton" to="." method="_on_start_button_pressed"]

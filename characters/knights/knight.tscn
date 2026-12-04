@@ -1,0 +1,316 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://characters/knights/knight_model.gd" id="1_model"]
+
+[sub_resource type="StandardMaterial3D" id="Material_steel"]
+albedo_color = Color(0.47, 0.52, 0.57, 1)
+metallic = 0.45
+roughness = 0.38
+
+[sub_resource type="StandardMaterial3D" id="Material_dark_steel"]
+albedo_color = Color(0.20, 0.24, 0.28, 1)
+metallic = 0.38
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="Material_leather"]
+albedo_color = Color(0.13, 0.085, 0.065, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Material_cloth"]
+albedo_color = Color(0.41, 0.073, 0.055, 1)
+roughness = 0.96
+
+[sub_resource type="StandardMaterial3D" id="Material_brass"]
+albedo_color = Color(0.69, 0.47, 0.24, 1)
+metallic = 0.4
+roughness = 0.42
+
+[sub_resource type="StandardMaterial3D" id="Material_visor"]
+albedo_color = Color(0.029, 0.034, 0.038, 1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="Mesh_boot"]
+material = SubResource("Material_dark_steel")
+size = Vector3(0.24, 0.19, 0.36)
+
+[sub_resource type="CylinderMesh" id="Mesh_shin"]
+material = SubResource("Material_steel")
+top_radius = 0.134
+bottom_radius = 0.108
+height = 0.43
+radial_segments = 8
+rings = 0
+
+[sub_resource type="SphereMesh" id="Mesh_knee"]
+material = SubResource("Material_dark_steel")
+radius = 0.137
+height = 0.26
+radial_segments = 8
+rings = 4
+
+[sub_resource type="BoxMesh" id="Mesh_thigh"]
+material = SubResource("Material_leather")
+size = Vector3(0.235, 0.36, 0.235)
+
+[sub_resource type="CylinderMesh" id="Mesh_breastplate"]
+material = SubResource("Material_steel")
+top_radius = 0.42
+bottom_radius = 0.31
+height = 0.55
+radial_segments = 8
+rings = 0
+
+[sub_resource type="BoxMesh" id="Mesh_tabard"]
+material = SubResource("Material_cloth")
+size = Vector3(0.28, 0.36, 0.055)
+
+[sub_resource type="CylinderMesh" id="Mesh_belt"]
+material = SubResource("Material_leather")
+top_radius = 0.324
+bottom_radius = 0.324
+height = 0.075
+radial_segments = 8
+rings = 0
+
+[sub_resource type="BoxMesh" id="Mesh_badge"]
+material = SubResource("Material_brass")
+size = Vector3(0.09, 0.09, 0.035)
+
+[sub_resource type="SphereMesh" id="Mesh_pauldron"]
+material = SubResource("Material_steel")
+radius = 0.213
+height = 0.31
+radial_segments = 8
+rings = 4
+
+[sub_resource type="CylinderMesh" id="Mesh_sleeve"]
+material = SubResource("Material_dark_steel")
+top_radius = 0.133
+bottom_radius = 0.107
+height = 0.28
+radial_segments = 8
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_bracer"]
+material = SubResource("Material_steel")
+top_radius = 0.125
+bottom_radius = 0.086
+height = 0.22
+radial_segments = 8
+rings = 0
+
+[sub_resource type="BoxMesh" id="Mesh_glove"]
+material = SubResource("Material_leather")
+size = Vector3(0.14, 0.15, 0.14)
+
+[sub_resource type="CylinderMesh" id="Mesh_gorget"]
+material = SubResource("Material_dark_steel")
+top_radius = 0.172
+bottom_radius = 0.215
+height = 0.16
+radial_segments = 8
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_helmet"]
+material = SubResource("Material_steel")
+top_radius = 0.225
+bottom_radius = 0.248
+height = 0.38
+radial_segments = 8
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_crown"]
+material = SubResource("Material_steel")
+top_radius = 0.161
+bottom_radius = 0.225
+height = 0.085
+radial_segments = 8
+rings = 0
+
+[sub_resource type="BoxMesh" id="Mesh_visor"]
+material = SubResource("Material_visor")
+size = Vector3(0.325, 0.045, 0.065)
+
+[sub_resource type="BoxMesh" id="Mesh_nasal_guard"]
+material = SubResource("Material_brass")
+size = Vector3(0.044, 0.21, 0.038)
+
+[sub_resource type="CylinderMesh" id="Mesh_shield_rim"]
+material = SubResource("Material_dark_steel")
+top_radius = 0.368
+bottom_radius = 0.345
+height = 0.08
+radial_segments = 10
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_shield_face"]
+material = SubResource("Material_cloth")
+top_radius = 0.33
+bottom_radius = 0.33
+height = 0.02
+radial_segments = 10
+rings = 0
+
+[sub_resource type="BoxMesh" id="Mesh_shield_band"]
+material = SubResource("Material_brass")
+size = Vector3(0.43, 0.045, 0.022)
+
+[sub_resource type="SphereMesh" id="Mesh_shield_boss"]
+material = SubResource("Material_steel")
+radius = 0.09
+height = 0.12
+radial_segments = 8
+rings = 4
+
+[node name="Knight" type="Node3D"]
+script = ExtResource("1_model")
+
+[node name="RightBoot" type="MeshInstance3D" parent="."]
+position = Vector3(-0.17, 0.095, 0.055)
+rotation = Vector3(0, -0.14, 0)
+mesh = SubResource("Mesh_boot")
+
+[node name="LeftBoot" type="MeshInstance3D" parent="."]
+position = Vector3(0.17, 0.095, 0.055)
+rotation = Vector3(0, 0.14, 0)
+mesh = SubResource("Mesh_boot")
+
+[node name="RightShin" type="MeshInstance3D" parent="."]
+position = Vector3(-0.165, 0.34, 0)
+mesh = SubResource("Mesh_shin")
+
+[node name="LeftShin" type="MeshInstance3D" parent="."]
+position = Vector3(0.165, 0.34, 0)
+mesh = SubResource("Mesh_shin")
+
+[node name="RightKnee" type="MeshInstance3D" parent="."]
+position = Vector3(-0.165, 0.565, 0.075)
+scale = Vector3(1, 0.78, 0.66)
+mesh = SubResource("Mesh_knee")
+
+[node name="LeftKnee" type="MeshInstance3D" parent="."]
+position = Vector3(0.165, 0.565, 0.075)
+scale = Vector3(1, 0.78, 0.66)
+mesh = SubResource("Mesh_knee")
+
+[node name="RightThigh" type="MeshInstance3D" parent="."]
+position = Vector3(-0.15, 0.75, 0)
+mesh = SubResource("Mesh_thigh")
+
+[node name="LeftThigh" type="MeshInstance3D" parent="."]
+position = Vector3(0.15, 0.75, 0)
+mesh = SubResource("Mesh_thigh")
+
+[node name="Breastplate" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.22, 0)
+scale = Vector3(1, 1, 0.68)
+mesh = SubResource("Mesh_breastplate")
+
+[node name="UpperTabard" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.217, 0.24)
+rotation = Vector3(0.13, 0, 0)
+mesh = SubResource("Mesh_tabard")
+
+[node name="LowerTabard" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.837, 0.16)
+rotation = Vector3(0.22, 0, 0)
+mesh = SubResource("Mesh_tabard")
+
+[node name="Belt" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.005, 0)
+scale = Vector3(1, 1, 0.73)
+mesh = SubResource("Mesh_belt")
+
+[node name="Buckle" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.005, 0.245)
+scale = Vector3(1, 0.61, 1)
+mesh = SubResource("Mesh_badge")
+
+[node name="ChestBadge" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.27, 0.281)
+rotation = Vector3(0.13, 0, 0.785398)
+mesh = SubResource("Mesh_badge")
+
+[node name="RightArm" type="Node3D" parent="."]
+position = Vector3(-0.396, 1.43, 0)
+rotation = Vector3(0.06, 0, -0.2)
+
+[node name="Pauldron" type="MeshInstance3D" parent="RightArm"]
+mesh = SubResource("Mesh_pauldron")
+
+[node name="Sleeve" type="MeshInstance3D" parent="RightArm"]
+position = Vector3(0, -0.155, 0)
+mesh = SubResource("Mesh_sleeve")
+
+[node name="Bracer" type="MeshInstance3D" parent="RightArm"]
+position = Vector3(0, -0.345, 0)
+mesh = SubResource("Mesh_bracer")
+
+[node name="Glove" type="MeshInstance3D" parent="RightArm"]
+position = Vector3(0, -0.465, 0)
+mesh = SubResource("Mesh_glove")
+
+[node name="LeftArm" type="Node3D" parent="."]
+position = Vector3(0.396, 1.43, 0)
+rotation = Vector3(-0.34, 0, 0.18)
+
+[node name="Pauldron" type="MeshInstance3D" parent="LeftArm"]
+mesh = SubResource("Mesh_pauldron")
+
+[node name="Sleeve" type="MeshInstance3D" parent="LeftArm"]
+position = Vector3(0, -0.155, 0)
+mesh = SubResource("Mesh_sleeve")
+
+[node name="Bracer" type="MeshInstance3D" parent="LeftArm"]
+position = Vector3(0, -0.345, 0)
+mesh = SubResource("Mesh_bracer")
+
+[node name="Glove" type="MeshInstance3D" parent="LeftArm"]
+position = Vector3(0, -0.465, 0)
+mesh = SubResource("Mesh_glove")
+
+[node name="Shield" type="Node3D" parent="LeftArm"]
+position = Vector3(0.14, -0.37, 0.155)
+rotation = Vector3(0.22, 0.22, -0.2)
+
+[node name="Rim" type="MeshInstance3D" parent="LeftArm/Shield"]
+rotation = Vector3(1.570796, 0, 0)
+mesh = SubResource("Mesh_shield_rim")
+
+[node name="Face" type="MeshInstance3D" parent="LeftArm/Shield"]
+position = Vector3(0, 0, 0.042)
+rotation = Vector3(1.570796, 0, 0)
+mesh = SubResource("Mesh_shield_face")
+
+[node name="Band" type="MeshInstance3D" parent="LeftArm/Shield"]
+position = Vector3(0, 0, 0.057)
+rotation = Vector3(0, 0, 0.785398)
+mesh = SubResource("Mesh_shield_band")
+
+[node name="Boss" type="MeshInstance3D" parent="LeftArm/Shield"]
+position = Vector3(0, 0, 0.075)
+rotation = Vector3(1.570796, 0, 0)
+mesh = SubResource("Mesh_shield_boss")
+
+[node name="Gorget" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.53, 0)
+mesh = SubResource("Mesh_gorget")
+
+[node name="Helmet" type="Node3D" parent="."]
+position = Vector3(0, 1.778, 0)
+
+[node name="Shell" type="MeshInstance3D" parent="Helmet"]
+mesh = SubResource("Mesh_helmet")
+
+[node name="Crown" type="MeshInstance3D" parent="Helmet"]
+position = Vector3(0, 0.2315, 0)
+mesh = SubResource("Mesh_crown")
+
+[node name="Visor" type="MeshInstance3D" parent="Helmet"]
+position = Vector3(0, 0.035, 0.205)
+mesh = SubResource("Mesh_visor")
+
+[node name="NasalGuard" type="MeshInstance3D" parent="Helmet"]
+position = Vector3(0, 0.046, 0.238)
+rotation = Vector3(-0.06, 0, 0)
+mesh = SubResource("Mesh_nasal_guard")

@@ -1,0 +1,226 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://characters/knights/knight.tscn" id="1_knight"]
+[ext_resource type="Script" path="res://characters/knights/blue_knight.gd" id="2_blue"]
+[ext_resource type="Script" path="res://scenes/main.gd" id="3_main"]
+[ext_resource type="Script" path="res://camera/third_person_camera.gd" id="4_camera"]
+[ext_resource type="PackedScene" path="res://characters/grandmother.tscn" id="5_grandmother"]
+[ext_resource type="Script" path="res://ui/minimap.gd" id="6_minimap"]
+
+[sub_resource type="Environment" id="Environment_preview"]
+background_mode = 1
+background_color = Color(0.22, 0.25, 0.27, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.78, 0.85, 0.95, 1)
+ambient_light_energy = 0.48
+
+[sub_resource type="StandardMaterial3D" id="Material_ground"]
+albedo_color = Color(0.25, 0.27, 0.26, 1)
+roughness = 0.98
+
+[sub_resource type="PlaneMesh" id="Mesh_ground"]
+material = SubResource("Material_ground")
+size = Vector2(30, 30)
+
+[sub_resource type="StandardMaterial3D" id="Material_blue_cloth"]
+albedo_color = Color(0.055, 0.17, 0.5, 1)
+roughness = 0.96
+
+[sub_resource type="CapsuleShape3D" id="Shape_knight"]
+radius = 0.38
+height = 2.0
+
+[sub_resource type="StyleBoxFlat" id="Style_dialogue"]
+bg_color = Color(0.04, 0.048, 0.06, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.49, 0.42, 0.30, 0.85)
+
+[node name="Main" type="Node3D"]
+script = ExtResource("3_main")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_preview")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.78, -0.6, 0)
+light_color = Color(1, 0.92, 0.82, 1)
+light_energy = 1.15
+shadow_enabled = true
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+mesh = SubResource("Mesh_ground")
+
+[node name="BlueKnight" type="CharacterBody3D" parent="." node_paths=PackedStringArray("follow_camera", "health_label", "game_over")]
+position = Vector3(-3.25, 0, 0)
+rotation = Vector3(0, 1.570796, 0)
+motion_mode = 1
+script = ExtResource("2_blue")
+follow_camera = NodePath("../Camera3D")
+health_label = NodePath("../HUD/PlayerHealth")
+game_over = NodePath("../HUD/GameOver")
+
+[node name="Model" parent="BlueKnight" instance=ExtResource("1_knight")]
+
+[node name="UpperTabard" parent="BlueKnight/Model" index="9"]
+material_override = SubResource("Material_blue_cloth")
+
+[node name="LowerTabard" parent="BlueKnight/Model" index="10"]
+material_override = SubResource("Material_blue_cloth")
+
+[node name="Pauldron" parent="BlueKnight/Model/RightArm" index="0"]
+material_override = SubResource("Material_blue_cloth")
+
+[node name="Pauldron" parent="BlueKnight/Model/LeftArm" index="0"]
+material_override = SubResource("Material_blue_cloth")
+
+[node name="Face" parent="BlueKnight/Model/LeftArm/Shield" index="1"]
+material_override = SubResource("Material_blue_cloth")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BlueKnight"]
+position = Vector3(0, 1, 0)
+shape = SubResource("Shape_knight")
+
+[node name="Grandmother" parent="." instance=ExtResource("5_grandmother")]
+position = Vector3(0.65, 0, 0.85)
+rotation = Vector3(0, -1.85, 0)
+
+[node name="Ambush" type="Node3D" parent="."]
+
+[node name="Center" type="Marker3D" parent="Ambush"]
+position = Vector3(3.35, 0, 0)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="North" type="Marker3D" parent="Ambush"]
+position = Vector3(2.6, 0, -2.35)
+rotation = Vector3(0, -1.0, 0)
+
+[node name="South" type="Marker3D" parent="Ambush"]
+position = Vector3(2.6, 0, 2.35)
+rotation = Vector3(0, -2.14, 0)
+
+[node name="Camera3D" type="Camera3D" parent="." node_paths=PackedStringArray("target")]
+position = Vector3(-7.154, 2.373, 0.7)
+rotation = Vector3(-0.22, -1.570796, 0)
+current = true
+fov = 53.0
+script = ExtResource("4_camera")
+target = NodePath("../BlueKnight")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="PlayerHealth" type="Label" parent="HUD"]
+offset_left = 20.0
+offset_top = 16.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.71, 0.86, 1, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.12, 0.18, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 26
+text = "100 / 100 HP"
+
+[node name="SaveNotice" type="Label" parent="HUD"]
+visible = false
+anchor_right = 1.0
+offset_top = 18.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.98, 0.88, 0.66, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.048, 0.06, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 23
+horizontal_alignment = 1
+
+[node name="Minimap" type="Control" parent="HUD" node_paths=PackedStringArray("player", "ground", "grandmother")]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -204.0
+offset_top = 16.0
+offset_right = -20.0
+offset_bottom = 200.0
+grow_horizontal = 0
+mouse_filter = 2
+script = ExtResource("6_minimap")
+player = NodePath("../../BlueKnight")
+ground = NodePath("../../Ground")
+grandmother = NodePath("../../Grandmother")
+
+[node name="TalkPrompt" type="Label" parent="HUD"]
+visible = false
+anchor_right = 1.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -76.0
+offset_bottom = -42.0
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0.04, 0.048, 0.06, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 23
+text = "E — поговорить"
+horizontal_alignment = 1
+
+[node name="Dialogue" type="PanelContainer" parent="HUD"]
+visible = false
+anchor_left = 0.12
+anchor_top = 1.0
+anchor_right = 0.88
+anchor_bottom = 1.0
+offset_top = -148.0
+offset_bottom = -20.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_dialogue")
+
+[node name="Margin" type="MarginContainer" parent="HUD/Dialogue"]
+mouse_filter = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 14
+
+[node name="Lines" type="VBoxContainer" parent="HUD/Dialogue/Margin"]
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="Speaker" type="Label" parent="HUD/Dialogue/Margin/Lines"]
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.90, 0.76, 0.52, 1)
+theme_override_font_sizes/font_size = 18
+text = "Бабушка"
+
+[node name="Line" type="Label" parent="HUD/Dialogue/Margin/Lines"]
+mouse_filter = 2
+theme_override_font_sizes/font_size = 23
+text = "Я переодетый бандит!"
+autowrap_mode = 2
+
+[node name="Continue" type="Label" parent="HUD/Dialogue/Margin/Lines"]
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.72, 0.74, 0.76, 1)
+theme_override_font_sizes/font_size = 16
+text = "E — продолжить"
+horizontal_alignment = 2
+
+[node name="GameOver" type="ColorRect" parent="HUD"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.025, 0.033, 0.045, 0.74)
+
+[node name="Title" type="Label" parent="HUD/GameOver"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 44
+text = "Игра окончена"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[editable path="BlueKnight/Model"]
