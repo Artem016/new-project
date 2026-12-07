@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Material_wood"]
+albedo_color = Color(0.26, 0.145, 0.079, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Material_frame"]
+albedo_color = Color(0.14, 0.079, 0.043, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="Material_paper"]
+albedo_color = Color(0.83, 0.71, 0.49, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="Mesh_post"]
+material = SubResource("Material_frame")
+size = Vector3(0.13, 1.95, 0.16)
+
+[sub_resource type="BoxMesh" id="Mesh_board"]
+material = SubResource("Material_wood")
+size = Vector3(1.7, 0.91, 0.14)
+
+[sub_resource type="BoxMesh" id="Mesh_trim"]
+material = SubResource("Material_frame")
+size = Vector3(1.89, 0.13, 0.28)
+
+[sub_resource type="BoxMesh" id="Mesh_paper"]
+material = SubResource("Material_paper")
+size = Vector3(0.45, 0.57, 0.014)
+
+[sub_resource type="BoxShape3D" id="Shape_board"]
+size = Vector3(1.84, 2.0, 0.23)
+
+[node name="NoticeBoard" type="StaticBody3D"]
+
+[node name="LeftPost" type="MeshInstance3D" parent="."]
+position = Vector3(-0.74, 0.975, 0)
+mesh = SubResource("Mesh_post")
+
+[node name="RightPost" type="MeshInstance3D" parent="."]
+position = Vector3(0.74, 0.975, 0)
+mesh = SubResource("Mesh_post")
+
+[node name="Board" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.46, 0.03)
+mesh = SubResource("Mesh_board")
+
+[node name="UpperTrim" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.94, 0.03)
+mesh = SubResource("Mesh_trim")
+
+[node name="LowerTrim" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.01, 0.03)
+mesh = SubResource("Mesh_trim")
+
+[node name="LargeNotice" type="MeshInstance3D" parent="."]
+position = Vector3(-0.22, 1.47, 0.11)
+rotation = Vector3(0, 0, 0.08)
+mesh = SubResource("Mesh_paper")
+
+[node name="SmallNotice" type="MeshInstance3D" parent="."]
+position = Vector3(0.34, 1.52, 0.11)
+rotation = Vector3(0, 0, -0.13)
+scale = Vector3(0.73, 0.72, 1)
+mesh = SubResource("Mesh_paper")
+
+[node name="Title" type="Label3D" parent="."]
+position = Vector3(0, 2.23, 0)
+billboard = 1
+modulate = Color(1, 0.84, 0.56, 1)
+text = "Доска объявлений"
+font_size = 51
+pixel_size = 0.0039
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.0, 0.03)
+shape = SubResource("Shape_board")

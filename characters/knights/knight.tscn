@@ -165,40 +165,46 @@ rings = 4
 [node name="Knight" type="Node3D"]
 script = ExtResource("1_model")
 
-[node name="RightBoot" type="MeshInstance3D" parent="."]
-position = Vector3(-0.17, 0.095, 0.055)
+[node name="RightLeg" type="Node3D" parent="."]
+position = Vector3(-0.15, 0.92, 0)
+
+[node name="RightBoot" type="MeshInstance3D" parent="RightLeg"]
+position = Vector3(-0.02, -0.825, 0.055)
 rotation = Vector3(0, -0.14, 0)
 mesh = SubResource("Mesh_boot")
 
-[node name="LeftBoot" type="MeshInstance3D" parent="."]
-position = Vector3(0.17, 0.095, 0.055)
+[node name="RightShin" type="MeshInstance3D" parent="RightLeg"]
+position = Vector3(-0.015, -0.58, 0)
+mesh = SubResource("Mesh_shin")
+
+[node name="RightKnee" type="MeshInstance3D" parent="RightLeg"]
+position = Vector3(-0.015, -0.355, 0.075)
+scale = Vector3(1, 0.78, 0.66)
+mesh = SubResource("Mesh_knee")
+
+[node name="RightThigh" type="MeshInstance3D" parent="RightLeg"]
+position = Vector3(0, -0.17, 0)
+mesh = SubResource("Mesh_thigh")
+
+[node name="LeftLeg" type="Node3D" parent="."]
+position = Vector3(0.15, 0.92, 0)
+
+[node name="LeftBoot" type="MeshInstance3D" parent="LeftLeg"]
+position = Vector3(0.02, -0.825, 0.055)
 rotation = Vector3(0, 0.14, 0)
 mesh = SubResource("Mesh_boot")
 
-[node name="RightShin" type="MeshInstance3D" parent="."]
-position = Vector3(-0.165, 0.34, 0)
+[node name="LeftShin" type="MeshInstance3D" parent="LeftLeg"]
+position = Vector3(0.015, -0.58, 0)
 mesh = SubResource("Mesh_shin")
 
-[node name="LeftShin" type="MeshInstance3D" parent="."]
-position = Vector3(0.165, 0.34, 0)
-mesh = SubResource("Mesh_shin")
-
-[node name="RightKnee" type="MeshInstance3D" parent="."]
-position = Vector3(-0.165, 0.565, 0.075)
+[node name="LeftKnee" type="MeshInstance3D" parent="LeftLeg"]
+position = Vector3(0.015, -0.355, 0.075)
 scale = Vector3(1, 0.78, 0.66)
 mesh = SubResource("Mesh_knee")
 
-[node name="LeftKnee" type="MeshInstance3D" parent="."]
-position = Vector3(0.165, 0.565, 0.075)
-scale = Vector3(1, 0.78, 0.66)
-mesh = SubResource("Mesh_knee")
-
-[node name="RightThigh" type="MeshInstance3D" parent="."]
-position = Vector3(-0.15, 0.75, 0)
-mesh = SubResource("Mesh_thigh")
-
-[node name="LeftThigh" type="MeshInstance3D" parent="."]
-position = Vector3(0.15, 0.75, 0)
+[node name="LeftThigh" type="MeshInstance3D" parent="LeftLeg"]
+position = Vector3(0, -0.17, 0)
 mesh = SubResource("Mesh_thigh")
 
 [node name="Breastplate" type="MeshInstance3D" parent="."]

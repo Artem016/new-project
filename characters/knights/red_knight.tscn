@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://characters/knights/red_knight.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://characters/knights/knight.tscn" id="2_model"]
+[ext_resource type="PackedScene" path="res://ui/health_bar_3d.tscn" id="3_health"]
 
 [sub_resource type="CapsuleShape3D" id="Shape_knight"]
 radius = 0.38
@@ -9,6 +10,7 @@ height = 2.0
 
 [node name="RedKnight" type="CharacterBody3D"]
 motion_mode = 1
+collision_mask = 5
 script = ExtResource("1_script")
 
 [node name="Model" parent="." instance=ExtResource("2_model")]
@@ -17,12 +19,8 @@ script = ExtResource("1_script")
 position = Vector3(0, 1, 0)
 shape = SubResource("Shape_knight")
 
-[node name="HealthLabel" type="Label3D" parent="."]
-position = Vector3(0, 2.35, 0)
-billboard = 1
-text = "100 HP"
-font_size = 60
-pixel_size = 0.004
+[node name="HealthBar" parent="." instance=ExtResource("3_health")]
+position = Vector3(0, 2.28, 0)
 
 [node name="AttackWarning" type="Label3D" parent="."]
 visible = false

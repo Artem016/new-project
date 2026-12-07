@@ -4,6 +4,7 @@ signal attack_landed(damage: int)
 signal defeated
 
 const KnightModel = preload("res://characters/knights/knight_model.gd")
+const HealthBar3D = preload("res://ui/health_bar_3d.gd")
 const MAX_HEALTH := 100
 const MOVE_SPEED := 1.65
 const ATTACK_REACH := 1.4
@@ -20,30 +21,35 @@ var knockback_direction := Vector3.ZERO
 var knockback_left := 0.0
 
 @onready var model: KnightModel = $Model
-@onready var health_label: Label3D = $HealthLabel
+@onready var health_bar: HealthBar3D = $HealthBar
 @onready var collision_shape: CollisionShape3D = $CollisionShape3D
 @onready var attack_warning: Label3D = $AttackWarning
 @onready var attack_windup: Timer = $AttackWindup
 
 
+func _ready() -> void:
+	health_bar.set_health(health, MAX_HEALTH)
+
+
 func _physics_process(delta: float) -> void:
 	recovery_left = maxf(recovery_left - delta, 0.0)
+	var travel := Vector3.ZERO
 	if knockback_left > 0.0:
 		var step := minf(KNOCKBACK_SPEED * delta, knockback_left)
 		move_and_collide(knockback_direction * step)
 		knockback_left -= step
-		return
-
-	if recovery_left > 0.0 or not attack_windup.is_stopped():
-		return
-
-	face_target()
-	if target_is_in_reach():
-		attack_warning.show()
-		attack_windup.start()
-	else:
-		velocity = global_position.direction_to(target.global_position) * MOVE_SPEED
-		move_and_slide()
+	elif recovery_left <= 0.0 and attack_windup.is_stopped():
+		face_target()
+		if target_is_in_reach():
+			attack_warning.show()
+			attack_windup.start()
+		else:
+			var to_target := target.global_position - global_position
+			to_target.y = 0.0
+			velocity = to_target.normalized() * MOVE_SPEED
+			move_and_slide()
+			travel = get_position_delta()
+	model.update_walk(global_basis.inverse() * travel, delta)
 
 
 func try_block() -> bool:
@@ -51,7 +57,9 @@ func try_block() -> bool:
 		return false
 
 	strike(true)
-	knockback_direction = target.global_position.direction_to(global_position)
+	var away_from_target := global_position - target.global_position
+	away_from_target.y = 0.0
+	knockback_direction = away_from_target.normalized()
 	knockback_left = KNOCKBACK_DISTANCE
 	return true
 
@@ -90,7 +98,7 @@ func take_hit(damage: int) -> void:
 		return
 
 	health = maxi(health - damage, 0)
-	health_label.text = "%d HP" % health
+	health_bar.set_health(health, MAX_HEALTH)
 	if health > 0:
 		model.recoil()
 		return
@@ -99,4 +107,4 @@ func take_hit(damage: int) -> void:
 	collision_shape.set_deferred(&"disabled", true)
 	defeated.emit()
 	await model.fall().finished
-	health_label.hide()
+	health_bar.hide()

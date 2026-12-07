@@ -2,41 +2,93 @@ extends CharacterBody3D
 
 const RedKnight = preload("res://characters/knights/red_knight.gd")
 const KnightModel = preload("res://characters/knights/knight_model.gd")
+const Monster = preload("res://characters/monster/monster.gd")
 const ThirdPersonCamera = preload("res://camera/third_person_camera.gd")
 const MAX_HEALTH := 100
 const MOVE_SPEED := 2.8
-const MOVEMENT_BOUNDS := 14.0
+const SPRINT_SPEED := 4.8
+const GRAVITY := 18.0
+const JUMP_SPEED := 5.2
+const JUMP_BUFFER := 0.12
+const DODGE_SPEED := 8.0
+const DODGE_DURATION := 0.20
+const HIT_PUSH_SPEED := 7.0
+const HIT_PUSH_DURATION := 0.20
+const GROUND_EDGE_MARGIN := 1.0
 const ATTACK_REACH := 1.4
-const ATTACK_DAMAGE := 20
+const ATTACK_DAMAGE := 10
+const ATTACK_TIME := 0.7
+const COMBO_LENGTH := 3
 
 @export var follow_camera: ThirdPersonCamera
-@export var health_label: Label
+@export var ground: MeshInstance3D
+@export var health_bar: ProgressBar
 @export var game_over: Control
+@export var combo_hint: Label
 
 @onready var model: KnightModel = $Model
+@onready var ground_bounds := ground.global_transform * ground.get_aabb()
+@onready var combo_window: Timer = $ComboWindow
+@onready var combo_lockout: Timer = $ComboLockout
+@onready var defense_cooldown: Timer = $DefenseCooldown
 
 var opponents: Array[RedKnight] = []
+var monster: Monster
 var health: int = MAX_HEALTH
+var health_potions := 0
 var in_dialogue := false
+var jump_buffer_left := 0.0
+var burst_time_left := 0.0
+var burst_velocity := Vector3.ZERO
+var combo_step := 0
+var swing_active := false
 
 
 func _ready() -> void:
-	update_health_label()
+	health_bar.max_value = MAX_HEALTH
+	update_health_bar()
+	combo_window.timeout.connect(break_combo)
+	combo_lockout.timeout.connect(combo_hint.hide)
 
 
-func _physics_process(_delta: float) -> void:
-	if in_dialogue:
-		return
-
-	var movement := Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back")
+func _physics_process(delta: float) -> void:
 	var forward := follow_camera.flat_forward()
-	var right := forward.cross(Vector3.UP)
-	velocity = (right * movement.x - forward * movement.y) * MOVE_SPEED
-	if not model.is_animating():
-		rotation.y = follow_camera.yaw
+	var horizontal_velocity := Vector3.ZERO
+	var sprinting := false
+	if health > 0 and not in_dialogue:
+		var movement := Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back")
+		sprinting = Input.is_action_pressed(&"sprint")
+		var speed := SPRINT_SPEED if sprinting else MOVE_SPEED
+		var right := forward.cross(Vector3.UP)
+		horizontal_velocity = (right * movement.x - forward * movement.y) * speed
+		if not model.is_animating() and burst_time_left <= 0.0:
+			rotation.y = follow_camera.yaw
+		if Input.is_action_just_pressed(&"jump"):
+			jump_buffer_left = JUMP_BUFFER
+	else:
+		jump_buffer_left = 0.0
+		if in_dialogue:
+			burst_time_left = 0.0
+
+	var bursting := burst_time_left > 0.0
+	if bursting:
+		horizontal_velocity = burst_velocity * minf(burst_time_left / delta, 1.0)
+		burst_time_left = maxf(burst_time_left - delta, 0.0)
+	velocity.x = horizontal_velocity.x
+	velocity.z = horizontal_velocity.z
+	velocity.y -= GRAVITY * delta
+	if jump_buffer_left > 0.0 and is_on_floor() and not bursting:
+		velocity.y = JUMP_SPEED
+		jump_buffer_left = 0.0
+	jump_buffer_left = maxf(jump_buffer_left - delta, 0.0)
+
+	var previous_position := global_position
 	move_and_slide()
-	position.x = clampf(position.x, -MOVEMENT_BOUNDS, MOVEMENT_BOUNDS)
-	position.z = clampf(position.z, -MOVEMENT_BOUNDS, MOVEMENT_BOUNDS)
+	global_position.x = clampf(global_position.x, ground_bounds.position.x + GROUND_EDGE_MARGIN, ground_bounds.end.x - GROUND_EDGE_MARGIN)
+	global_position.z = clampf(global_position.z, ground_bounds.position.z + GROUND_EDGE_MARGIN, ground_bounds.end.z - GROUND_EDGE_MARGIN)
+	if health > 0:
+		var travel := global_position - previous_position if is_on_floor() and not bursting else Vector3.ZERO
+		model.update_walk(global_basis.inverse() * travel, delta, sprinting)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -47,35 +99,128 @@ func _unhandled_input(event: InputEvent) -> void:
 		attack()
 	elif event.is_action_pressed(&"block"):
 		block()
+	elif event.is_action_pressed(&"dodge"):
+		dodge()
 
 
 func attack() -> void:
-	var target: RedKnight
+	if not combo_lockout.is_stopped():
+		return
+	if swing_active:
+		if combo_step != 0:
+			break_combo()
+		return
+	if model.is_animating() or burst_time_left > 0.0:
+		return
+
+	combo_window.stop()
+	combo_hint.hide()
+	combo_step += 1
+	swing_active = true
+	var target := find_attack_target()
+	if target != null:
+		face_position(target.global_position)
+	var finishing := target is Monster and (target as Monster).health <= ATTACK_DAMAGE
+	if combo_step == COMBO_LENGTH and is_on_floor():
+		velocity.y = JUMP_SPEED
+	var swing := model.combo_strike(combo_step, ATTACK_TIME, hit_combo_target, finishing)
+	swing.finished.connect(_on_swing_finished, CONNECT_ONE_SHOT)
+
+
+func find_attack_target() -> Node3D:
+	var target: Node3D
 	var best_distance := ATTACK_REACH * ATTACK_REACH
 	for opponent in opponents:
-		var distance := global_position.distance_squared_to(opponent.global_position)
+		var offset := opponent.global_position - global_position
+		var distance := Vector2(offset.x, offset.z).length_squared()
 		if opponent.health > 0 and distance <= best_distance:
 			target = opponent
 			best_distance = distance
-	if target != null:
-		face_opponent(target)
-		target.take_hit(ATTACK_DAMAGE)
-	model.strike()
+	if target == null and is_instance_valid(monster) and monster.can_be_hit_from(global_position, ATTACK_REACH):
+		target = monster
+	return target
+
+
+func hit_combo_target() -> void:
+	var target := find_attack_target()
+	if target is RedKnight:
+		(target as RedKnight).take_hit(ATTACK_DAMAGE)
+	elif target is Monster:
+		var boss := target as Monster
+		boss.take_hit(ATTACK_DAMAGE)
+		if boss.health == 0:
+			combo_step = 0
+
+
+func _on_swing_finished() -> void:
+	swing_active = false
+	if combo_step == 0 or combo_step == COMBO_LENGTH:
+		combo_step = 0
+		return
+	combo_hint.text = "ЛКМ — продолжить комбо"
+	combo_hint.show()
+	combo_window.start()
+
+
+func cancel_combo() -> void:
+	combo_window.stop()
+	combo_step = 0
+	if swing_active:
+		model.reset_pose()
+		swing_active = false
+	if combo_lockout.is_stopped():
+		combo_hint.hide()
+
+
+func break_combo() -> void:
+	cancel_combo()
+	combo_hint.text = "Комбо прервано"
+	combo_hint.show()
+	combo_lockout.start()
 
 
 func block() -> void:
-	var first_attacker: RedKnight
+	if not defense_cooldown.is_stopped():
+		return
+	var first_attacker: Node3D
 	for opponent in opponents:
 		if opponent.try_block() and first_attacker == null:
 			first_attacker = opponent
+	if first_attacker == null and is_instance_valid(monster) and monster.try_block():
+		first_attacker = monster
 	if first_attacker != null:
-		face_opponent(first_attacker)
+		cancel_combo()
+		face_position(first_attacker.global_position)
 		model.block()
+		defense_cooldown.start()
 
 
-func face_opponent(opponent: RedKnight) -> void:
-	var to_opponent := opponent.global_position - global_position
-	rotation.y = atan2(to_opponent.x, to_opponent.z)
+func dodge() -> void:
+	if burst_time_left > 0.0 or not defense_cooldown.is_stopped():
+		return
+	var countered := is_instance_valid(monster) and monster.try_dodge(global_position)
+	if not countered and not is_on_floor():
+		return
+	cancel_combo()
+	if countered:
+		face_position(monster.global_position)
+	burst_velocity = -global_basis.z * DODGE_SPEED
+	burst_time_left = DODGE_DURATION
+	model.dodge(DODGE_DURATION)
+	defense_cooldown.start()
+
+
+func face_position(point: Vector3) -> void:
+	var offset := point - global_position
+	rotation.y = atan2(offset.x, offset.z)
+
+
+func take_monster_hit(damage: int, direction: Vector3) -> void:
+	if health == 0:
+		return
+	burst_velocity = direction * HIT_PUSH_SPEED
+	burst_time_left = HIT_PUSH_DURATION
+	take_hit(damage)
 
 
 func take_hit(damage: int) -> void:
@@ -83,20 +228,34 @@ func take_hit(damage: int) -> void:
 		return
 
 	health = maxi(health - damage, 0)
-	update_health_label()
+	cancel_combo()
+	update_health_bar()
 	if health > 0:
 		model.recoil()
 		return
 
-	set_physics_process(false)
 	set_process_unhandled_input(false)
 	for opponent in opponents:
 		opponent.stop_attacking()
+	if is_instance_valid(monster):
+		monster.stop_attacking()
 	await model.fall().finished
+	while not is_on_floor():
+		await get_tree().physics_frame
+	set_physics_process(false)
 	game_over.show()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().paused = true
 
 
-func update_health_label() -> void:
-	health_label.text = "%d / %d HP" % [health, MAX_HEALTH]
+func update_health_bar() -> void:
+	health_bar.value = health
+
+
+func drink_health_potion() -> bool:
+	if health_potions <= 0 or health <= 0 or health >= MAX_HEALTH:
+		return false
+	health_potions -= 1
+	health = MAX_HEALTH
+	update_health_bar()
+	return true

@@ -1,0 +1,197 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Material_plaster"]
+albedo_color = Color(0.47, 0.41, 0.29, 1)
+roughness = 0.96
+
+[sub_resource type="StandardMaterial3D" id="Material_timber"]
+albedo_color = Color(0.18, 0.115, 0.077, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Material_thatch"]
+albedo_color = Color(0.31, 0.27, 0.16, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Material_moss"]
+albedo_color = Color(0.30, 0.34, 0.17, 1)
+roughness = 0.99
+
+[sub_resource type="StandardMaterial3D" id="Material_stone"]
+albedo_color = Color(0.26, 0.27, 0.23, 1)
+roughness = 0.94
+
+[sub_resource type="StandardMaterial3D" id="Material_window"]
+albedo_color = Color(0.44, 0.31, 0.17, 1)
+roughness = 0.8
+emission_enabled = true
+emission = Color(0.48, 0.27, 0.10, 1)
+emission_energy_multiplier = 0.22
+
+[sub_resource type="BoxMesh" id="Mesh_plaster"]
+material = SubResource("Material_plaster")
+
+[sub_resource type="BoxMesh" id="Mesh_timber"]
+material = SubResource("Material_timber")
+
+[sub_resource type="BoxMesh" id="Mesh_stone"]
+material = SubResource("Material_stone")
+
+[sub_resource type="BoxMesh" id="Mesh_thatch"]
+material = SubResource("Material_thatch")
+
+[sub_resource type="BoxMesh" id="Mesh_moss"]
+material = SubResource("Material_moss")
+
+[sub_resource type="BoxMesh" id="Mesh_window"]
+material = SubResource("Material_window")
+
+[sub_resource type="PrismMesh" id="Mesh_gable"]
+material = SubResource("Material_timber")
+size = Vector3(3.82, 1.68, 3.35)
+
+[sub_resource type="BoxShape3D" id="Shape_cottage"]
+size = Vector3(3.88, 3.65, 3.45)
+
+[node name="Cottage" type="StaticBody3D"]
+collision_layer = 4
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.825, 0)
+shape = SubResource("Shape_cottage")
+
+[node name="Foundation" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.16, 0)
+scale = Vector3(3.88, 0.32, 3.45)
+mesh = SubResource("Mesh_stone")
+
+[node name="Walls" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.39, 0)
+scale = Vector3(3.78, 2.24, 3.34)
+mesh = SubResource("Mesh_plaster")
+
+[node name="TimberFrame" type="Node3D" parent="."]
+
+[node name="FrontBeam" type="MeshInstance3D" parent="TimberFrame"]
+position = Vector3(0, 2.37, 1.70)
+scale = Vector3(3.96, 0.18, 0.16)
+mesh = SubResource("Mesh_timber")
+
+[node name="BackBeam" type="MeshInstance3D" parent="TimberFrame"]
+position = Vector3(0, 2.37, -1.70)
+scale = Vector3(3.96, 0.18, 0.16)
+mesh = SubResource("Mesh_timber")
+
+[node name="LeftPost" type="MeshInstance3D" parent="TimberFrame"]
+position = Vector3(-1.83, 1.36, 1.7)
+rotation = Vector3(0, 0, -0.035)
+scale = Vector3(0.18, 2.22, 0.20)
+mesh = SubResource("Mesh_timber")
+
+[node name="MiddlePost" type="MeshInstance3D" parent="TimberFrame"]
+position = Vector3(0.27, 1.36, 1.70)
+scale = Vector3(0.13, 2.19, 0.14)
+mesh = SubResource("Mesh_timber")
+
+[node name="RightPost" type="MeshInstance3D" parent="TimberFrame"]
+position = Vector3(1.82, 1.36, 1.7)
+rotation = Vector3(0, 0, 0.028)
+scale = Vector3(0.19, 2.22, 0.2)
+mesh = SubResource("Mesh_timber")
+
+[node name="SideBrace" type="MeshInstance3D" parent="TimberFrame"]
+position = Vector3(1.92, 1.38, -0.08)
+rotation = Vector3(0.87, 0, 0)
+scale = Vector3(0.16, 3.0, 0.13)
+mesh = SubResource("Mesh_timber")
+
+[node name="OtherBrace" type="MeshInstance3D" parent="TimberFrame"]
+position = Vector3(-1.92, 1.38, -0.08)
+rotation = Vector3(-0.88, 0, 0)
+scale = Vector3(0.16, 3.0, 0.13)
+mesh = SubResource("Mesh_timber")
+
+[node name="Door" type="MeshInstance3D" parent="."]
+position = Vector3(-0.71, 1.16, 1.73)
+rotation = Vector3(0, 0, -0.041)
+scale = Vector3(0.98, 1.66, 0.12)
+mesh = SubResource("Mesh_timber")
+
+[node name="Step" type="MeshInstance3D" parent="."]
+position = Vector3(-0.70, 0.15, 2.03)
+scale = Vector3(1.31, 0.30, 0.73)
+mesh = SubResource("Mesh_stone")
+
+[node name="WindowFrame" type="MeshInstance3D" parent="."]
+position = Vector3(1.01, 1.53, 1.73)
+scale = Vector3(0.76, 0.75, 0.13)
+mesh = SubResource("Mesh_timber")
+
+[node name="Window" type="MeshInstance3D" parent="."]
+position = Vector3(1.01, 1.53, 1.803)
+scale = Vector3(0.52, 0.53, 0.032)
+mesh = SubResource("Mesh_window")
+
+[node name="Shutter" type="MeshInstance3D" parent="."]
+position = Vector3(1.26, 1.54, 1.88)
+rotation = Vector3(0, 0.40, 0.18)
+scale = Vector3(0.34, 0.63, 0.07)
+mesh = SubResource("Mesh_timber")
+
+[node name="WindowBoard" type="MeshInstance3D" parent="."]
+position = Vector3(0.90, 1.50, 1.846)
+rotation = Vector3(0, 0, -0.19)
+scale = Vector3(0.61, 0.095, 0.045)
+mesh = SubResource("Mesh_timber")
+
+[node name="Gable" type="MeshInstance3D" parent="."]
+position = Vector3(0, 3.30, 0)
+mesh = SubResource("Mesh_gable")
+
+[node name="RoofLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-1.04, 3.25, 0.04)
+rotation = Vector3(0.017, 0, 0.69)
+scale = Vector3(2.84, 0.21, 4.04)
+mesh = SubResource("Mesh_thatch")
+
+[node name="RoofRight" type="MeshInstance3D" parent="."]
+position = Vector3(1.02, 3.24, -0.01)
+rotation = Vector3(-0.014, 0, -0.70)
+scale = Vector3(2.85, 0.23, 3.98)
+mesh = SubResource("Mesh_thatch")
+
+[node name="RoofPatch" type="MeshInstance3D" parent="."]
+position = Vector3(1.22, 3.20, 0.78)
+rotation = Vector3(-0.014, 0.016, -0.70)
+scale = Vector3(1.48, 0.23, 1.55)
+mesh = SubResource("Mesh_moss")
+
+[node name="LeftRafter" type="MeshInstance3D" parent="."]
+position = Vector3(-1.04, 3.20, 2.05)
+rotation = Vector3(0, 0, 0.69)
+scale = Vector3(2.87, 0.17, 0.11)
+mesh = SubResource("Mesh_timber")
+
+[node name="RightRafter" type="MeshInstance3D" parent="."]
+position = Vector3(1.02, 3.18, 2.04)
+rotation = Vector3(0, 0, -0.70)
+scale = Vector3(2.84, 0.17, 0.11)
+mesh = SubResource("Mesh_timber")
+
+[node name="Ridge" type="MeshInstance3D" parent="."]
+position = Vector3(0, 4.17, -0.02)
+rotation = Vector3(0.019, 0, 0.06)
+scale = Vector3(0.28, 0.19, 4.23)
+mesh = SubResource("Mesh_timber")
+
+[node name="Chimney" type="MeshInstance3D" parent="."]
+position = Vector3(1.12, 3.86, -0.79)
+rotation = Vector3(0.035, 0.03, -0.077)
+scale = Vector3(0.54, 1.37, 0.55)
+mesh = SubResource("Mesh_stone")
+
+[node name="ChimneyCap" type="MeshInstance3D" parent="."]
+position = Vector3(1.17, 4.54, -0.77)
+rotation = Vector3(0.04, 0, -0.07)
+scale = Vector3(0.66, 0.17, 0.63)
+mesh = SubResource("Mesh_timber")

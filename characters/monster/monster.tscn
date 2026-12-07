@@ -1,0 +1,235 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://characters/monster/monster.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://characters/monster/mace.tscn" id="2_mace"]
+
+[sub_resource type="StandardMaterial3D" id="Material_hide"]
+albedo_color = Color(0.31, 0.39, 0.21, 1)
+roughness = 0.93
+
+[sub_resource type="StandardMaterial3D" id="Material_rock"]
+albedo_color = Color(0.22, 0.28, 0.22, 1)
+roughness = 0.98
+
+[sub_resource type="StandardMaterial3D" id="Material_leather"]
+albedo_color = Color(0.18, 0.106, 0.074, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Material_fang"]
+albedo_color = Color(0.74, 0.65, 0.43, 1)
+
+[sub_resource type="StandardMaterial3D" id="Material_eye"]
+albedo_color = Color(0.90, 0.39, 0.08, 1)
+emission_enabled = true
+emission = Color(0.92, 0.31, 0.05, 1)
+emission_energy_multiplier = 0.36
+
+[sub_resource type="StandardMaterial3D" id="Material_split_flash"]
+shading_mode = 0
+albedo_color = Color(1, 0.82, 0.48, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_split_flash"]
+material = SubResource("Material_split_flash")
+size = Vector3(2.46, 0.045, 0.16)
+
+[sub_resource type="SphereMesh" id="Mesh_hide"]
+material = SubResource("Material_hide")
+radius = 0.5
+height = 1.0
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="Mesh_rock"]
+material = SubResource("Material_rock")
+radius = 0.5
+height = 1.0
+radial_segments = 7
+rings = 3
+
+[sub_resource type="CylinderMesh" id="Mesh_limb"]
+material = SubResource("Material_hide")
+top_radius = 0.31
+bottom_radius = 0.22
+height = 0.9
+radial_segments = 7
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_belt"]
+material = SubResource("Material_leather")
+top_radius = 0.62
+bottom_radius = 0.66
+height = 0.28
+radial_segments = 8
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_fang"]
+material = SubResource("Material_fang")
+top_radius = 0.012
+bottom_radius = 0.09
+height = 0.26
+radial_segments = 5
+rings = 0
+
+[sub_resource type="BoxMesh" id="Mesh_eye"]
+material = SubResource("Material_eye")
+size = Vector3(0.145, 0.066, 0.055)
+
+[sub_resource type="CapsuleShape3D" id="Shape_monster"]
+radius = 1.0
+height = 3.6
+
+[node name="Monster" type="CharacterBody3D"]
+motion_mode = 1
+script = ExtResource("1_script")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.8, 0)
+shape = SubResource("Shape_monster")
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="LowerBody" type="Node3D" parent="Model"]
+
+[node name="Belt" type="MeshInstance3D" parent="Model/LowerBody"]
+position = Vector3(0, 1.32, 0)
+scale = Vector3(1.25, 1, 0.92)
+mesh = SubResource("Mesh_belt")
+
+[node name="RightLeg" type="MeshInstance3D" parent="Model/LowerBody"]
+position = Vector3(-0.49, 0.75, 0.04)
+rotation = Vector3(-0.09, 0, -0.22)
+scale = Vector3(1.22, 1.48, 1.22)
+mesh = SubResource("Mesh_limb")
+
+[node name="LeftLeg" type="MeshInstance3D" parent="Model/LowerBody"]
+position = Vector3(0.49, 0.75, 0.04)
+rotation = Vector3(-0.09, 0, 0.22)
+scale = Vector3(1.22, 1.48, 1.22)
+mesh = SubResource("Mesh_limb")
+
+[node name="RightFoot" type="MeshInstance3D" parent="Model/LowerBody"]
+position = Vector3(-0.62, 0.24, 0.26)
+scale = Vector3(0.70, 0.5, 1.0)
+mesh = SubResource("Mesh_rock")
+
+[node name="LeftFoot" type="MeshInstance3D" parent="Model/LowerBody"]
+position = Vector3(0.62, 0.24, 0.26)
+scale = Vector3(0.70, 0.5, 1.0)
+mesh = SubResource("Mesh_rock")
+
+[node name="UpperBody" type="Node3D" parent="Model"]
+position = Vector3(0, 1.35, 0)
+
+[node name="Torso" type="MeshInstance3D" parent="Model/UpperBody"]
+position = Vector3(0, 0.75, 0)
+rotation = Vector3(0.12, 0, 0)
+scale = Vector3(2.0, 1.88, 1.38)
+mesh = SubResource("Mesh_hide")
+
+[node name="RightArm" type="Node3D" parent="Model/UpperBody"]
+position = Vector3(-0.86, 1.27, 0.12)
+rotation = Vector3(-0.29, 0, -0.37)
+
+[node name="Shoulder" type="MeshInstance3D" parent="Model/UpperBody/RightArm"]
+scale = Vector3(1.06, 0.99, 1.05)
+mesh = SubResource("Mesh_rock")
+
+[node name="Arm" type="MeshInstance3D" parent="Model/UpperBody/RightArm"]
+position = Vector3(0, -0.58, 0)
+scale = Vector3(1.23, 1.34, 1.21)
+mesh = SubResource("Mesh_limb")
+
+[node name="Fist" type="MeshInstance3D" parent="Model/UpperBody/RightArm"]
+position = Vector3(0, -1.18, 0.04)
+scale = Vector3(0.87, 0.75, 0.82)
+mesh = SubResource("Mesh_rock")
+
+[node name="Mace" parent="Model/UpperBody/RightArm" instance=ExtResource("2_mace")]
+position = Vector3(0, -1.18, 0.04)
+rotation = Vector3(1.38, 0, 0.12)
+
+[node name="LeftArm" type="Node3D" parent="Model/UpperBody"]
+position = Vector3(0.86, 1.27, 0.12)
+rotation = Vector3(-0.34, 0, 0.37)
+
+[node name="Shoulder" type="MeshInstance3D" parent="Model/UpperBody/LeftArm"]
+scale = Vector3(1.06, 0.99, 1.05)
+mesh = SubResource("Mesh_rock")
+
+[node name="Arm" type="MeshInstance3D" parent="Model/UpperBody/LeftArm"]
+position = Vector3(0, -0.58, 0)
+scale = Vector3(1.23, 1.34, 1.21)
+mesh = SubResource("Mesh_limb")
+
+[node name="Fist" type="MeshInstance3D" parent="Model/UpperBody/LeftArm"]
+position = Vector3(0, -1.18, 0.04)
+scale = Vector3(0.87, 0.75, 0.82)
+mesh = SubResource("Mesh_rock")
+
+[node name="Head" type="Node3D" parent="Model/UpperBody"]
+position = Vector3(0, 1.77, 0.40)
+
+[node name="Skull" type="MeshInstance3D" parent="Model/UpperBody/Head"]
+scale = Vector3(1.25, 1.14, 1.1)
+mesh = SubResource("Mesh_hide")
+
+[node name="Brow" type="MeshInstance3D" parent="Model/UpperBody/Head"]
+position = Vector3(0, 0.18, 0.36)
+scale = Vector3(0.98, 0.27, 0.43)
+mesh = SubResource("Mesh_rock")
+
+[node name="Jaw" type="MeshInstance3D" parent="Model/UpperBody/Head"]
+position = Vector3(0, -0.28, 0.28)
+scale = Vector3(1.0, 0.47, 0.77)
+mesh = SubResource("Mesh_rock")
+
+[node name="RightEye" type="MeshInstance3D" parent="Model/UpperBody/Head"]
+position = Vector3(-0.205, 0.057, 0.477)
+rotation = Vector3(0, -0.20, -0.13)
+mesh = SubResource("Mesh_eye")
+
+[node name="LeftEye" type="MeshInstance3D" parent="Model/UpperBody/Head"]
+position = Vector3(0.205, 0.057, 0.477)
+rotation = Vector3(0, 0.20, 0.13)
+mesh = SubResource("Mesh_eye")
+
+[node name="RightTusk" type="MeshInstance3D" parent="Model/UpperBody/Head"]
+position = Vector3(-0.315, -0.21, 0.61)
+rotation = Vector3(-0.25, 0, 0.15)
+mesh = SubResource("Mesh_fang")
+
+[node name="LeftTusk" type="MeshInstance3D" parent="Model/UpperBody/Head"]
+position = Vector3(0.315, -0.21, 0.61)
+rotation = Vector3(-0.25, 0, -0.15)
+mesh = SubResource("Mesh_fang")
+
+[node name="RightHorn" type="MeshInstance3D" parent="Model/UpperBody/Head"]
+position = Vector3(-0.44, 0.49, 0)
+rotation = Vector3(-0.33, 0, 0.42)
+scale = Vector3(1.65, 2.45, 1.65)
+mesh = SubResource("Mesh_fang")
+
+[node name="LeftHorn" type="MeshInstance3D" parent="Model/UpperBody/Head"]
+position = Vector3(0.44, 0.49, 0)
+rotation = Vector3(-0.33, 0, -0.42)
+scale = Vector3(1.65, 2.45, 1.65)
+mesh = SubResource("Mesh_fang")
+
+[node name="SplitFlash" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+position = Vector3(0, 1.36, 0.18)
+rotation = Vector3(0, 0, -0.13)
+mesh = SubResource("Mesh_split_flash")
+
+[node name="Windup" type="Timer" parent="."]
+process_callback = 0
+wait_time = 1.0
+one_shot = true
+
+[node name="Recovery" type="Timer" parent="."]
+process_callback = 0
+one_shot = true
+
+[connection signal="timeout" from="Windup" to="." method="_on_windup_timeout"]
+[connection signal="timeout" from="Recovery" to="." method="_on_recovery_timeout"]

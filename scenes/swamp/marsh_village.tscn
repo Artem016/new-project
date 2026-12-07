@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/swamp/marsh_village.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/swamp/cottage.tscn" id="2_cottage"]
+
+[node name="MarshVillage" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Houses" type="Node3D" parent="."]
+
+[node name="WestFarm" parent="Houses" instance=ExtResource("2_cottage")]
+position = Vector3(-19, 0, 5.2)
+rotation = Vector3(0, 2.95, 0)
+scale = Vector3(1.09, 1.0, 1.13)
+
+[node name="WestCroft" parent="Houses" instance=ExtResource("2_cottage")]
+position = Vector3(-25, 0, -6.5)
+rotation = Vector3(0, 0.64, 0)
+scale = Vector3(0.88, 0.83, 0.92)
+
+[node name="LaneHouse" parent="Houses" instance=ExtResource("2_cottage")]
+position = Vector3(17.65, 0, -4.1)
+rotation = Vector3(0, -0.45, 0)
+scale = Vector3(1.12, 1.13, 1.18)
+
+[node name="FerryHouse" parent="Houses" instance=ExtResource("2_cottage")]
+position = Vector3(18.9, 0, 5.45)
+rotation = Vector3(0, -2.32, 0)
+scale = Vector3(1.27, 1.19, 1.12)
+
+[node name="BorderHouse" parent="Houses" instance=ExtResource("2_cottage")]
+position = Vector3(24.8, 0, -7.7)
+rotation = Vector3(0, 0.32, 0)
+scale = Vector3(0.96, 0.96, 1.0)
+
+[node name="MarshCroft" parent="Houses" instance=ExtResource("2_cottage")]
+position = Vector3(28.7, 0, 7.65)
+rotation = Vector3(0, 2.68, 0)
+scale = Vector3(1.18, 0.91, 1.0)
+
+[node name="WillowHouse" parent="Houses" instance=ExtResource("2_cottage")]
+position = Vector3(34.15, 0, -4.05)
+rotation = Vector3(0, -0.36, 0)
+scale = Vector3(1.28, 1.12, 1.17)
+
+[node name="FarCottage" parent="Houses" instance=ExtResource("2_cottage")]
+position = Vector3(42.4, 0, 1.9)
+rotation = Vector3(0, -1.05, 0)
+scale = Vector3(1.04, 0.92, 1.12)
+
+[node name="HillShelter" parent="Houses" instance=ExtResource("2_cottage")]
+position = Vector3(20.8, 0, 32.2)
+rotation = Vector3(0, 3.14, 0)
+scale = Vector3(0.79, 0.72, 0.90)

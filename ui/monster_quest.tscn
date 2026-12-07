@@ -1,0 +1,109 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/monster_quest.gd" id="1_script"]
+
+[sub_resource type="StyleBoxFlat" id="Style_panel"]
+bg_color = Color(0.061, 0.07, 0.08, 0.99)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.59, 0.48, 0.32, 1)
+
+[node name="MonsterQuest" type="ColorRect"]
+process_mode = 3
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.025, 0.03, 0.038, 0.69)
+script = ExtResource("1_script")
+
+[node name="Center" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+theme_override_styles/panel = SubResource("Style_panel")
+
+[node name="Margin" type="MarginContainer" parent="Center/Panel"]
+custom_minimum_size = Vector2(510, 0)
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 24
+
+[node name="Notice" type="VBoxContainer" parent="Center/Panel/Margin"]
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Center/Panel/Margin/Notice"]
+theme_override_colors/font_color = Color(0.96, 0.83, 0.59, 1)
+theme_override_font_sizes/font_size = 30
+text = "Розыск монстра"
+
+[node name="Description" type="Label" parent="Center/Panel/Margin/Notice"]
+theme_override_font_sizes/font_size = 22
+text = "В округе заявился огромный монстр. Нужен смельчак, который его победит."
+autowrap_mode = 2
+
+[node name="Actions" type="HBoxContainer" parent="Center/Panel/Margin/Notice"]
+theme_override_constants/separation = 12
+
+[node name="Accept" type="Button" parent="Center/Panel/Margin/Notice/Actions"]
+custom_minimum_size = Vector2(0, 48)
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 20
+text = "Принять задание"
+
+[node name="Close" type="Button" parent="Center/Panel/Margin/Notice/Actions"]
+custom_minimum_size = Vector2(0, 48)
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 20
+text = "Закрыть"
+
+[node name="Controls" type="VBoxContainer" parent="Center/Panel/Margin"]
+visible = false
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Center/Panel/Margin/Controls"]
+theme_override_colors/font_color = Color(0.96, 0.83, 0.59, 1)
+theme_override_font_sizes/font_size = 30
+text = "Бой с монстром"
+
+[node name="Timing" type="Label" parent="Center/Panel/Margin/Controls"]
+theme_override_font_sizes/font_size = 20
+text = "На ответ после вспышки булавы — 1 секунда."
+
+[node name="Block" type="Label" parent="Center/Panel/Margin/Controls"]
+theme_override_colors/font_color = Color(1, 0.46, 0.40, 1)
+theme_override_font_sizes/font_size = 22
+text = "Булава светится красным — ПКМ, блок"
+
+[node name="Dodge" type="Label" parent="Center/Panel/Margin/Controls"]
+theme_override_colors/font_color = Color(0.46, 0.73, 1, 1)
+theme_override_font_sizes/font_size = 22
+text = "Булава светится синим — Alt, пируэт назад"
+
+[node name="OtherControls" type="Label" parent="Center/Panel/Margin/Controls"]
+theme_override_colors/font_color = Color(0.79, 0.81, 0.85, 1)
+theme_override_font_sizes/font_size = 19
+text = "WASD — движение · Мышь — обзор\nShift — бег · Пробел — прыжок\nЛКМ ×3 — комбо · E — взаимодействие"
+
+[node name="ComboTiming" type="Label" parent="Center/Panel/Margin/Controls"]
+theme_override_font_sizes/font_size = 18
+text = "Продолжай комбо в течение секунды после окончания взмаха."
+autowrap_mode = 2
+
+[node name="Fight" type="Button" parent="Center/Panel/Margin/Controls"]
+custom_minimum_size = Vector2(0, 48)
+theme_override_font_sizes/font_size = 20
+text = "К бою"
+
+[connection signal="pressed" from="Center/Panel/Margin/Notice/Actions/Accept" to="." method="_on_accept_pressed"]
+[connection signal="pressed" from="Center/Panel/Margin/Notice/Actions/Close" to="." method="_on_close_pressed"]
+[connection signal="pressed" from="Center/Panel/Margin/Controls/Fight" to="." method="_on_fight_pressed"]

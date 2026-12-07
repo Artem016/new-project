@@ -142,5 +142,51 @@ theme_override_styles/pressed = SubResource("Style_start_pressed")
 theme_override_styles/focus = SubResource("Style_start_focus")
 text = "Новая игра"
 
+[node name="DeveloperActions" type="VBoxContainer" parent="HUD"]
+visible = false
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -228.0
+offset_top = -200.0
+offset_right = 228.0
+offset_bottom = -45.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="HUD/DeveloperActions"]
+theme_override_colors/font_color = Color(0.98, 0.92, 0.80, 1)
+theme_override_colors/font_outline_color = Color(0.047, 0.063, 0.08, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 23
+text = "Точки для тестирования"
+horizontal_alignment = 1
+
+[node name="AfterKnights" type="Button" parent="HUD/DeveloperActions"]
+custom_minimum_size = Vector2(0, 54)
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.98, 0.92, 0.80, 1)
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("Style_start")
+theme_override_styles/hover = SubResource("Style_start_hover")
+theme_override_styles/pressed = SubResource("Style_start_pressed")
+theme_override_styles/focus = SubResource("Style_start_focus")
+text = "После победы над рыцарями"
+
+[node name="Back" type="Button" parent="HUD/DeveloperActions"]
+custom_minimum_size = Vector2(0, 42)
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.98, 0.92, 0.80, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("Style_start")
+theme_override_styles/hover = SubResource("Style_start_hover")
+theme_override_styles/pressed = SubResource("Style_start_pressed")
+theme_override_styles/focus = SubResource("Style_start_focus")
+text = "Назад"
+
 [connection signal="pressed" from="HUD/Actions/LoadButton" to="." method="_on_load_button_pressed"]
 [connection signal="pressed" from="HUD/Actions/StartButton" to="." method="_on_start_button_pressed"]
+[connection signal="pressed" from="HUD/DeveloperActions/AfterKnights" to="." method="_on_after_knights_pressed"]
+[connection signal="pressed" from="HUD/DeveloperActions/Back" to="." method="_on_developer_back_pressed"]

@@ -4,6 +4,8 @@ const MOUSE_SENSITIVITY := 0.003
 const FOLLOW_DISTANCE := 4.0
 const SHOULDER_OFFSET := 0.7
 const FOCUS_HEIGHT := 1.5
+const SCENERY_COLLISION_MASK := 4
+const WALL_CLEARANCE := 0.18
 
 @export var target: Node3D
 
@@ -41,6 +43,10 @@ func flat_forward() -> Vector3:
 func update_view() -> void:
 	var forward := flat_forward()
 	var right := forward.cross(Vector3.UP)
-	var focus := target.global_position + Vector3.UP * FOCUS_HEIGHT + right * SHOULDER_OFFSET
-	global_position = focus - forward * (FOLLOW_DISTANCE * cos(pitch)) + Vector3.UP * (FOLLOW_DISTANCE * sin(pitch))
+	var center := target.global_position + Vector3.UP * FOCUS_HEIGHT
+	var focus := center + right * SHOULDER_OFFSET
+	var desired := focus - forward * (FOLLOW_DISTANCE * cos(pitch)) + Vector3.UP * (FOLLOW_DISTANCE * sin(pitch))
+	var ray := PhysicsRayQueryParameters3D.create(center, desired, SCENERY_COLLISION_MASK)
+	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	global_position = desired if hit.is_empty() else hit.position + desired.direction_to(center) * WALL_CLEARANCE
 	look_at(focus, Vector3.UP)

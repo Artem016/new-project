@@ -6,21 +6,48 @@
 [ext_resource type="Script" path="res://camera/third_person_camera.gd" id="4_camera"]
 [ext_resource type="PackedScene" path="res://characters/grandmother.tscn" id="5_grandmother"]
 [ext_resource type="Script" path="res://ui/minimap.gd" id="6_minimap"]
+[ext_resource type="PackedScene" path="res://scenes/notice_board.tscn" id="7_board"]
+[ext_resource type="PackedScene" path="res://ui/monster_quest.tscn" id="8_quest"]
+[ext_resource type="PackedScene" path="res://ui/inventory.tscn" id="9_inventory"]
+[ext_resource type="Theme" path="res://ui/player_health_theme.tres" id="10_health"]
+[ext_resource type="PackedScene" path="res://characters/knights/sword.tscn" id="11_sword"]
+[ext_resource type="PackedScene" path="res://scenes/swamp/marsh_village.tscn" id="12_village"]
+[ext_resource type="Shader" path="res://scenes/swamp/swamp_ground.gdshader" id="13_ground"]
+[ext_resource type="Script" path="res://ui/fps_counter.gd" id="14_fps"]
 
-[sub_resource type="Environment" id="Environment_preview"]
-background_mode = 1
-background_color = Color(0.22, 0.25, 0.27, 1)
+[sub_resource type="ProceduralSkyMaterial" id="Sky_overcast_material"]
+sky_top_color = Color(0.29, 0.36, 0.38, 1)
+sky_horizon_color = Color(0.51, 0.55, 0.49, 1)
+sky_curve = 0.28
+ground_bottom_color = Color(0.33, 0.38, 0.33, 1)
+ground_horizon_color = Color(0.51, 0.55, 0.49, 1)
+sun_angle_max = 0.0
+
+[sub_resource type="Sky" id="Sky_overcast"]
+sky_material = SubResource("Sky_overcast_material")
+
+[sub_resource type="Environment" id="Environment_marsh"]
+background_mode = 2
+sky = SubResource("Sky_overcast")
 ambient_light_source = 2
-ambient_light_color = Color(0.78, 0.85, 0.95, 1)
-ambient_light_energy = 0.48
+ambient_light_color = Color(0.80, 0.87, 0.80, 1)
+ambient_light_energy = 0.53
+fog_enabled = true
+fog_light_color = Color(0.46, 0.51, 0.46, 1)
+fog_density = 0.018
+fog_height = 1.1
+fog_height_density = 0.075
+fog_sky_affect = 0.0
 
-[sub_resource type="StandardMaterial3D" id="Material_ground"]
-albedo_color = Color(0.25, 0.27, 0.26, 1)
-roughness = 0.98
+[sub_resource type="ShaderMaterial" id="Material_ground"]
+shader = ExtResource("13_ground")
 
 [sub_resource type="PlaneMesh" id="Mesh_ground"]
 material = SubResource("Material_ground")
-size = Vector2(30, 30)
+size = Vector2(108, 92)
+
+[sub_resource type="BoxShape3D" id="Shape_ground"]
+size = Vector3(108, 0.5, 92)
 
 [sub_resource type="StandardMaterial3D" id="Material_blue_cloth"]
 albedo_color = Color(0.055, 0.17, 0.5, 1)
@@ -38,40 +65,59 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.49, 0.42, 0.30, 0.85)
 
+[sub_resource type="StyleBoxFlat" id="Style_monster_health"]
+bg_color = Color(0.77, 0.25, 0.19, 1)
+
 [node name="Main" type="Node3D"]
 script = ExtResource("3_main")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("Environment_preview")
+environment = SubResource("Environment_marsh")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
-rotation = Vector3(-0.78, -0.6, 0)
-light_color = Color(1, 0.92, 0.82, 1)
-light_energy = 1.15
+rotation = Vector3(-0.52, -0.84, 0)
+light_color = Color(1, 0.91, 0.73, 1)
+light_energy = 0.91
 shadow_enabled = true
 
 [node name="Ground" type="MeshInstance3D" parent="."]
 mesh = SubResource("Mesh_ground")
 
-[node name="BlueKnight" type="CharacterBody3D" parent="." node_paths=PackedStringArray("follow_camera", "health_label", "game_over")]
+[node name="GroundBody" type="StaticBody3D" parent="Ground"]
+position = Vector3(0, -0.25, 0)
+collision_layer = 2
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground/GroundBody"]
+shape = SubResource("Shape_ground")
+
+[node name="MarshVillage" parent="." instance=ExtResource("12_village")]
+
+[node name="BlueKnight" type="CharacterBody3D" parent="." node_paths=PackedStringArray("follow_camera", "ground", "health_bar", "game_over", "combo_hint")]
 position = Vector3(-3.25, 0, 0)
 rotation = Vector3(0, 1.570796, 0)
-motion_mode = 1
+collision_mask = 7
 script = ExtResource("2_blue")
 follow_camera = NodePath("../Camera3D")
-health_label = NodePath("../HUD/PlayerHealth")
+ground = NodePath("../Ground")
+health_bar = NodePath("../HUD/PlayerHealth")
 game_over = NodePath("../HUD/GameOver")
+combo_hint = NodePath("../HUD/ComboHint")
 
 [node name="Model" parent="BlueKnight" instance=ExtResource("1_knight")]
 
-[node name="UpperTabard" parent="BlueKnight/Model" index="9"]
+[node name="UpperTabard" parent="BlueKnight/Model" index="3"]
 material_override = SubResource("Material_blue_cloth")
 
-[node name="LowerTabard" parent="BlueKnight/Model" index="10"]
+[node name="LowerTabard" parent="BlueKnight/Model" index="4"]
 material_override = SubResource("Material_blue_cloth")
 
 [node name="Pauldron" parent="BlueKnight/Model/RightArm" index="0"]
 material_override = SubResource("Material_blue_cloth")
+
+[node name="Sword" parent="BlueKnight/Model/RightArm/Glove" instance=ExtResource("11_sword")]
+position = Vector3(0, -0.026, 0.015)
+rotation = Vector3(2.69, 0, -0.16)
 
 [node name="Pauldron" parent="BlueKnight/Model/LeftArm" index="0"]
 material_override = SubResource("Material_blue_cloth")
@@ -83,9 +129,30 @@ material_override = SubResource("Material_blue_cloth")
 position = Vector3(0, 1, 0)
 shape = SubResource("Shape_knight")
 
+[node name="ComboWindow" type="Timer" parent="BlueKnight"]
+process_callback = 0
+wait_time = 1.0
+one_shot = true
+
+[node name="ComboLockout" type="Timer" parent="BlueKnight"]
+process_callback = 0
+wait_time = 1.5
+one_shot = true
+
+[node name="DefenseCooldown" type="Timer" parent="BlueKnight"]
+process_callback = 0
+wait_time = 1.0
+one_shot = true
+
 [node name="Grandmother" parent="." instance=ExtResource("5_grandmother")]
 position = Vector3(0.65, 0, 0.85)
 rotation = Vector3(0, -1.85, 0)
+
+[node name="NoticeBoard" parent="." instance=ExtResource("7_board")]
+process_mode = 4
+visible = false
+position = Vector3(0.65, 0, 0.85)
+rotation = Vector3(0, -1.57, 0)
 
 [node name="Ambush" type="Node3D" parent="."]
 
@@ -111,15 +178,37 @@ target = NodePath("../BlueKnight")
 
 [node name="HUD" type="CanvasLayer" parent="."]
 
-[node name="PlayerHealth" type="Label" parent="HUD"]
+[node name="PlayerHealth" type="ProgressBar" parent="HUD"]
 offset_left = 20.0
 offset_top = 16.0
+offset_right = 245.0
+offset_bottom = 34.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.71, 0.86, 1, 1)
+theme = ExtResource("10_health")
+value = 100.0
+show_percentage = false
+
+[node name="FPSCounter" type="Label" parent="HUD"]
+process_mode = 3
+offset_left = 20.0
+offset_top = 39.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.86, 0.9, 0.92, 1)
+theme_override_colors/font_outline_color = Color(0.06, 0.08, 0.10, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 18
+script = ExtResource("14_fps")
+
+[node name="ComboHint" type="Label" parent="HUD"]
+visible = false
+anchor_right = 1.0
+offset_top = 145.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.98, 0.86, 0.59, 1)
 theme_override_colors/font_outline_color = Color(0.08, 0.12, 0.18, 1)
 theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 26
-text = "100 / 100 HP"
+theme_override_font_sizes/font_size = 21
+horizontal_alignment = 1
 
 [node name="SaveNotice" type="Label" parent="HUD"]
 visible = false
@@ -132,7 +221,26 @@ theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 23
 horizontal_alignment = 1
 
-[node name="Minimap" type="Control" parent="HUD" node_paths=PackedStringArray("player", "ground", "grandmother")]
+[node name="SaveNoticeTimer" type="Timer" parent="HUD"]
+wait_time = 4.0
+one_shot = true
+
+[node name="MonsterHealth" type="ProgressBar" parent="HUD"]
+visible = false
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -192.0
+offset_top = -50.0
+offset_right = 192.0
+offset_bottom = -31.0
+mouse_filter = 2
+theme = ExtResource("10_health")
+theme_override_styles/fill = SubResource("Style_monster_health")
+show_percentage = false
+
+[node name="Minimap" type="Control" parent="HUD" node_paths=PackedStringArray("player", "ground", "village", "grandmother", "notice_board")]
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
@@ -145,7 +253,9 @@ mouse_filter = 2
 script = ExtResource("6_minimap")
 player = NodePath("../../BlueKnight")
 ground = NodePath("../../Ground")
+village = NodePath("../../MarshVillage")
 grandmother = NodePath("../../Grandmother")
+notice_board = NodePath("../../NoticeBoard")
 
 [node name="TalkPrompt" type="Label" parent="HUD"]
 visible = false
@@ -202,6 +312,10 @@ theme_override_font_sizes/font_size = 16
 text = "E — продолжить"
 horizontal_alignment = 2
 
+[node name="MonsterQuest" parent="HUD" instance=ExtResource("8_quest")]
+
+[node name="Inventory" parent="HUD" instance=ExtResource("9_inventory")]
+
 [node name="GameOver" type="ColorRect" parent="HUD"]
 visible = false
 anchors_preset = 15
@@ -222,5 +336,7 @@ theme_override_font_sizes/font_size = 44
 text = "Игра окончена"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[connection signal="timeout" from="HUD/SaveNoticeTimer" to="HUD/SaveNotice" method="hide"]
 
 [editable path="BlueKnight/Model"]
