@@ -1,5 +1,5 @@
 @echo off
-setlocal
+setlocal DisableDelayedExpansion
 set "NEWPROJECT_LAUNCHER_PATH=%~f0"
 
 powershell.exe -NoProfile -NonInteractive -Command "$source = [IO.File]::ReadAllText($env:NEWPROJECT_LAUNCHER_PATH); $parts = [regex]::Split($source, '(?m)^# POWERSHELL\r?$'); & ([scriptblock]::Create($parts[1]))"
@@ -115,4 +115,21 @@ try {
 } catch {
     Write-Warning 'Could not update the old launcher. Close any running copy of the old game and run this launcher again.'
 }
-Start-Process -FilePath (Join-Path $install 'NewProject.exe') -WorkingDirectory $install
+
+$game = Join-Path $install 'NewProject.exe'
+$gameStart = [Diagnostics.ProcessStartInfo]::new($game)
+$gameStart.WorkingDirectory = $install
+$gameStart.UseShellExecute = $false
+$launchAttempts = 4
+for ($attempt = 1; $attempt -le $launchAttempts; $attempt++) {
+    try {
+        [Diagnostics.Process]::Start($gameStart).Dispose()
+        break
+    } catch [ComponentModel.Win32Exception] {
+        $launchError = $_.Exception.GetBaseException()
+        if ($launchError.NativeErrorCode -ne 5 -or $attempt -eq $launchAttempts) {
+            throw ('Windows could not start "{0}" (error {1}): {2}' -f $game, $launchError.NativeErrorCode, $launchError.Message)
+        }
+        Start-Sleep -Seconds 1
+    }
+}
