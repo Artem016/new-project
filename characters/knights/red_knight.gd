@@ -7,6 +7,7 @@ const KnightModel = preload("res://characters/knights/knight_model.gd")
 const HealthBar3D = preload("res://ui/health_bar_3d.gd")
 const MAX_HEALTH := 100
 const MOVE_SPEED := 1.65
+const GRAVITY := 18.0
 const ATTACK_REACH := 1.4
 const ATTACK_DAMAGE := 20
 const ATTACK_RECOVERY := 0.85
@@ -33,10 +34,11 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	recovery_left = maxf(recovery_left - delta, 0.0)
-	var travel := Vector3.ZERO
-	if knockback_left > 0.0:
+	var horizontal := Vector3.ZERO
+	var knocked_back := knockback_left > 0.0
+	if knocked_back:
 		var step := minf(KNOCKBACK_SPEED * delta, knockback_left)
-		move_and_collide(knockback_direction * step)
+		horizontal = knockback_direction * (step / delta)
 		knockback_left -= step
 	elif recovery_left <= 0.0 and attack_windup.is_stopped():
 		face_target()
@@ -46,9 +48,13 @@ func _physics_process(delta: float) -> void:
 		else:
 			var to_target := target.global_position - global_position
 			to_target.y = 0.0
-			velocity = to_target.normalized() * MOVE_SPEED
-			move_and_slide()
-			travel = get_position_delta()
+			horizontal = to_target.normalized() * MOVE_SPEED
+	velocity.x = horizontal.x
+	velocity.z = horizontal.z
+	velocity.y -= GRAVITY * delta
+	move_and_slide()
+	var travel := get_position_delta() if is_on_floor() and not knocked_back else Vector3.ZERO
+	travel.y = 0.0
 	model.update_walk(global_basis.inverse() * travel, delta)
 
 

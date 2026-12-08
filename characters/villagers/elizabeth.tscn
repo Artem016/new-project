@@ -1,0 +1,311 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Dress"]
+albedo_color = Color(0.38, 0.22, 0.31, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Skirt"]
+albedo_color = Color(0.28, 0.15, 0.23, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Linen"]
+albedo_color = Color(0.86, 0.75, 0.57, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Skin"]
+albedo_color = Color(0.77, 0.52, 0.39, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Hair"]
+albedo_color = Color(0.31, 0.16, 0.08, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Leather"]
+albedo_color = Color(0.18, 0.12, 0.088, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Eyes"]
+albedo_color = Color(0.055, 0.067, 0.060, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Lips"]
+albedo_color = Color(0.49, 0.25, 0.21, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Ribbon"]
+albedo_color = Color(0.40, 0.58, 0.57, 1)
+roughness = 0.92
+
+[sub_resource type="SphereMesh" id="Face"]
+material = SubResource("Skin")
+radius = 1.0
+height = 2.0
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="HoodHair"]
+material = SubResource("Hair")
+radius = 1.0
+height = 2.0
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="Eye"]
+material = SubResource("Eyes")
+radius = 1.0
+height = 2.0
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mouth"]
+material = SubResource("Lips")
+radius = 1.0
+height = 2.0
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="Shoe"]
+material = SubResource("Leather")
+radius = 1.0
+height = 2.0
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="Tie"]
+material = SubResource("Ribbon")
+radius = 1.0
+height = 2.0
+radial_segments = 12
+rings = 6
+
+[sub_resource type="CylinderMesh" id="Bodice"]
+material = SubResource("Dress")
+top_radius = 0.9
+bottom_radius = 0.65
+height = 1.0
+radial_segments = 12
+rings = 0
+
+[sub_resource type="CylinderMesh" id="DressHem"]
+material = SubResource("Skirt")
+top_radius = 0.69
+bottom_radius = 1
+height = 1.0
+radial_segments = 12
+rings = 0
+
+[sub_resource type="CylinderMesh" id="LinenSleeve"]
+material = SubResource("Linen")
+top_radius = 0.83
+bottom_radius = 1
+height = 1.0
+radial_segments = 12
+rings = 0
+
+[node name="Elizabeth" type="Node3D"]
+
+[node name="Focus" type="Marker3D" parent="."]
+position = Vector3(0, 0.97, 0.09)
+
+[node name="Torso" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.67, 0)
+scale = Vector3(0.178, 0.32, 0.115)
+visibility_range_end = 24.0
+visibility_range_end_margin = 3.0
+mesh = SubResource("Bodice")
+
+[node name="Dress" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.47, 0.105)
+rotation = Vector3(0.24, 0, 0)
+scale = Vector3(0.227, 0.25, 0.24)
+visibility_range_end = 24.0
+visibility_range_end_margin = 3.0
+mesh = SubResource("DressHem")
+
+[node name="Collar" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.823, 0.006)
+scale = Vector3(0.092, 0.075, 0.08)
+visibility_range_end = 24.0
+visibility_range_end_margin = 3.0
+mesh = SubResource("LinenSleeve")
+
+[node name="Neck" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.864, 0.008)
+scale = Vector3(0.076, 0.093, 0.069)
+visibility_range_end = 24.0
+visibility_range_end_margin = 3.0
+mesh = SubResource("Face")
+
+[node name="Hair" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.016, -0.025)
+scale = Vector3(0.154, 0.186, 0.158)
+visibility_range_end = 24.0
+visibility_range_end_margin = 3.0
+mesh = SubResource("HoodHair")
+
+[node name="Face" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.996, 0.029)
+scale = Vector3(0.137, 0.151, 0.119)
+visibility_range_end = 24.0
+visibility_range_end_margin = 3.0
+mesh = SubResource("Face")
+
+[node name="Fringe" type="MeshInstance3D" parent="."]
+position = Vector3(-0.039, 1.101, 0.067)
+rotation = Vector3(0, 0, 0.22)
+scale = Vector3(0.119, 0.052, 0.095)
+visibility_range_end = 24.0
+visibility_range_end_margin = 3.0
+mesh = SubResource("HoodHair")
+
+[node name="Nose" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.981, 0.144)
+scale = Vector3(0.024, 0.027, 0.02)
+visibility_range_end = 24.0
+visibility_range_end_margin = 3.0
+mesh = SubResource("Face")
+
+[node name="Mouth" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.944, 0.131)
+scale = Vector3(0.035, 0.007, 0.008)
+visibility_range_end = 24.0
+visibility_range_end_margin = 3.0
+mesh = SubResource("Mouth")
+
+[node name="LeftEye" type="MeshInstance3D" parent="."]
+position = Vector3(-0.045, 1.017, 0.137)
+scale = Vector3(0.014, 0.016, 0.009)
+visibility_range_end = 24.0
+visibility_range_end_margin = 3.0
+mesh = SubResource("Eye")
+
+[node name="RightEye" type="MeshInstance3D" parent="."]
+position = Vector3(0.045, 1.017, 0.137)
+scale = Vector3(0.014, 0.016, 0.009)
+visibility_range_end = 24.0
+visibility_range_end_margin = 3.0
+mesh = SubResource("Eye")
+
+[node name="LeftEar" type="MeshInstance3D" parent="."]
+position = Vector3(-0.132, 0.986, 0.021)
+scale = Vector3(0.022, 0.037, 0.021)
+visibility_range_end = 24.0
+visibility_range_end_margin = 3.0
+mesh = SubResource("Face")
+
+[node name="RightEar" type="MeshInstance3D" parent="."]
+position = Vector3(0.132, 0.986, 0.021)
+scale = Vector3(0.022, 0.037, 0.021)
+visibility_range_end = 24.0
+visibility_range_end_margin = 3.0
+mesh = SubResource("Face")
+
+[node name="BraidTop" type="MeshInstance3D" parent="."]
+position = Vector3(0.112, 0.916, -0.063)
+rotation = Vector3(0, 0, -0.26)
+scale = Vector3(0.049, 0.093, 0.05)
+visibility_range_end = 24.0
+visibility_range_end_margin = 3.0
+mesh = SubResource("HoodHair")
+
+[node name="BraidMid" type="MeshInstance3D" parent="."]
+position = Vector3(0.14, 0.821, -0.037)
+rotation = Vector3(0.21, 0, -0.2)
+scale = Vector3(0.041, 0.076, 0.044)
+visibility_range_end = 24.0
+visibility_range_end_margin = 3.0
+mesh = SubResource("HoodHair")
+
+[node name="BraidTie" type="MeshInstance3D" parent="."]
+position = Vector3(0.153, 0.768, -0.026)
+scale = Vector3(0.043, 0.021, 0.046)
+visibility_range_end = 24.0
+visibility_range_end_margin = 3.0
+mesh = SubResource("Tie")
+
+[node name="BraidTip" type="MeshInstance3D" parent="."]
+position = Vector3(0.155, 0.735, -0.018)
+scale = Vector3(0.027, 0.049, 0.028)
+visibility_range_end = 24.0
+visibility_range_end_margin = 3.0
+mesh = SubResource("HoodHair")
+
+[node name="LeftSleeve" type="MeshInstance3D" parent="."]
+position = Vector3(-0.156, 0.7, 0.033)
+rotation = Vector3(-0.12, 0, -0.3)
+scale = Vector3(0.081, 0.19, 0.077)
+visibility_range_end = 24.0
+visibility_range_end_margin = 3.0
+mesh = SubResource("LinenSleeve")
+
+[node name="RightSleeve" type="MeshInstance3D" parent="."]
+position = Vector3(0.156, 0.7, 0.033)
+rotation = Vector3(-0.12, 0, 0.3)
+scale = Vector3(0.081, 0.19, 0.077)
+visibility_range_end = 24.0
+visibility_range_end_margin = 3.0
+mesh = SubResource("LinenSleeve")
+
+[node name="LeftForearm" type="MeshInstance3D" parent="."]
+position = Vector3(-0.142, 0.594, 0.13)
+rotation = Vector3(-0.96, 0, 0.32)
+scale = Vector3(0.048, 0.116, 0.045)
+visibility_range_end = 24.0
+visibility_range_end_margin = 3.0
+mesh = SubResource("Face")
+
+[node name="RightForearm" type="MeshInstance3D" parent="."]
+position = Vector3(0.142, 0.594, 0.13)
+rotation = Vector3(-0.96, 0, -0.32)
+scale = Vector3(0.048, 0.116, 0.045)
+visibility_range_end = 24.0
+visibility_range_end_margin = 3.0
+mesh = SubResource("Face")
+
+[node name="LeftHand" type="MeshInstance3D" parent="."]
+position = Vector3(-0.09, 0.543, 0.206)
+rotation = Vector3(-0.27, 0, 0.1)
+scale = Vector3(0.052, 0.035, 0.065)
+visibility_range_end = 24.0
+visibility_range_end_margin = 3.0
+mesh = SubResource("Face")
+
+[node name="RightHand" type="MeshInstance3D" parent="."]
+position = Vector3(0.09, 0.543, 0.206)
+rotation = Vector3(-0.27, 0, -0.1)
+scale = Vector3(0.052, 0.035, 0.065)
+visibility_range_end = 24.0
+visibility_range_end_margin = 3.0
+mesh = SubResource("Face")
+
+[node name="LeftStocking" type="MeshInstance3D" parent="."]
+position = Vector3(-0.09, 0.243, 0.248)
+rotation = Vector3(0.05, 0, 0.1)
+scale = Vector3(0.06, 0.29, 0.061)
+visibility_range_end = 24.0
+visibility_range_end_margin = 3.0
+mesh = SubResource("LinenSleeve")
+
+[node name="RightStocking" type="MeshInstance3D" parent="."]
+position = Vector3(0.09, 0.243, 0.248)
+rotation = Vector3(0.05, 0, -0.1)
+scale = Vector3(0.06, 0.29, 0.061)
+visibility_range_end = 24.0
+visibility_range_end_margin = 3.0
+mesh = SubResource("LinenSleeve")
+
+[node name="LeftShoe" type="MeshInstance3D" parent="."]
+position = Vector3(-0.103, 0.091, 0.294)
+rotation = Vector3(0, -0.1, 0)
+scale = Vector3(0.073, 0.056, 0.113)
+visibility_range_end = 24.0
+visibility_range_end_margin = 3.0
+mesh = SubResource("Shoe")
+
+[node name="RightShoe" type="MeshInstance3D" parent="."]
+position = Vector3(0.103, 0.091, 0.294)
+rotation = Vector3(0, 0.1, 0)
+scale = Vector3(0.073, 0.056, 0.113)
+visibility_range_end = 24.0
+visibility_range_end_margin = 3.0
+mesh = SubResource("Shoe")

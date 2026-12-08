@@ -26,6 +26,7 @@ const LOWER_CORPSE_POSITION := Vector3(-0.41, 0.41, 0.36)
 const LOWER_CORPSE_ROTATION := Vector3(0.86, 0.17, 0.21)
 
 var target: CharacterBody3D
+var ground_position: Callable
 var health: int = MAX_HEALTH
 var looted := false
 var next_attack := Attack.BLOCK
@@ -33,7 +34,7 @@ var strike_motion: Tween
 var hurt_motion: Tween
 var split_motion: Tween
 var dash_tracks: Array[MeshInstance3D] = []
-var mace_glow := StandardMaterial3D.new()
+var mace_glow := create_mace_glow()
 
 @onready var model: Node3D = $Model
 @onready var upper_body: Node3D = $Model/UpperBody
@@ -53,9 +54,6 @@ var mace_glow := StandardMaterial3D.new()
 
 
 func _ready() -> void:
-	mace_glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mace_glow.emission_enabled = true
-	mace_glow.emission_energy_multiplier = 0.45
 	health_changed.emit(health)
 	if health == 0:
 		collision.set_deferred(&"disabled", true)
@@ -139,7 +137,7 @@ func strike(aim_point: Vector3, outcome: Outcome) -> void:
 	var attack_time := DASH_TIME if dashing else STRIKE_TIME
 
 	strike_motion = create_tween().set_parallel().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	strike_motion.tween_property(self, "global_position", destination, attack_time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	strike_motion.tween_method(follow_ground.bind(origin, destination), 0.0, 1.0, attack_time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	strike_motion.tween_property(right_arm, "rotation", strike_arm, attack_time).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	strike_motion.tween_property(mace, "rotation", strike_mace, attack_time)
 	strike_motion.tween_property(model, "rotation:x", 0.38 if dashing else 0.22, attack_time)
@@ -159,8 +157,13 @@ func strike(aim_point: Vector3, outcome: Outcome) -> void:
 	strike_motion.tween_property(model, "rotation:y", 0.0, 0.23)
 	strike_motion.tween_property(model, "position:y", 0.0, 0.23)
 	if outcome == Outcome.BLOCKED:
-		strike_motion.tween_property(self, "global_position", destination - direction * BLOCK_PUSH, 0.19)
+		strike_motion.tween_method(follow_ground.bind(destination, destination - direction * BLOCK_PUSH), 0.0, 1.0, 0.19)
 	schedule_attack()
+
+
+func follow_ground(weight: float, start: Vector3, end: Vector3) -> void:
+	var point := start.lerp(end, weight)
+	global_position = ground_position.call(point) if ground_position.is_valid() else point
 
 
 func schedule_attack() -> void:
@@ -180,21 +183,47 @@ func leave_dash_track(origin: Vector3, destination: Vector3) -> void:
 		return
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(1.75, distance)
-	var material := ShaderMaterial.new()
-	material.shader = DashTrackShader
+	plane.subdivide_width = 4
+	plane.subdivide_depth = ceili(distance * 2.0)
+	var center := (origin + destination) * 0.5
+	center.y = 0.0
+	var yaw := atan2(offset.x, offset.z)
+	var rotation_basis := Basis(Vector3.UP, yaw)
+	var arrays := plane.surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	for index in range(vertices.size()):
+		var point := center + rotation_basis * vertices[index]
+		if ground_position.is_valid():
+			point = ground_position.call(point)
+		vertices[index].y = point.y + 0.025
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	var track_mesh := ArrayMesh.new()
+	track_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var track := MeshInstance3D.new()
 	track.name = "MonsterDashTrack"
-	track.mesh = plane
-	track.material_override = material
+	track.mesh = track_mesh
+	track.material_override = create_dash_track_material()
 	track.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	get_parent().add_child(track, true)
-	var center := (origin + destination) * 0.5
-	center.y = 0.012
 	track.global_position = center
-	track.rotation.y = atan2(offset.x, offset.z)
+	track.rotation.y = yaw
 	dash_tracks.append(track)
 	if dash_tracks.size() > MAX_TRACKS:
 		dash_tracks.pop_front().queue_free()
+
+
+static func create_dash_track_material() -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = DashTrackShader
+	return material
+
+
+static func create_mace_glow() -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.emission_enabled = true
+	material.emission_energy_multiplier = 0.45
+	return material
 
 
 func face_target(direction: Vector3) -> void:

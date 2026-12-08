@@ -1,0 +1,104 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Linen"]
+albedo_color = Color(0.82, 0.67, 0.45, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Dress"]
+albedo_color = Color(0.55, 0.18, 0.28, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Yarn"]
+albedo_color = Color(0.28, 0.13, 0.065, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Buttons"]
+albedo_color = Color(0.11, 0.075, 0.075, 1)
+roughness = 0.8
+
+[sub_resource type="SphereMesh" id="Head"]
+material = SubResource("Linen")
+radius = 0.09
+height = 0.18
+radial_segments = 12
+rings = 5
+
+[sub_resource type="CylinderMesh" id="Body"]
+material = SubResource("Dress")
+top_radius = 0.055
+bottom_radius = 0.12
+height = 0.20
+radial_segments = 10
+rings = 0
+
+[sub_resource type="CapsuleMesh" id="Limb"]
+material = SubResource("Linen")
+radius = 0.022
+height = 0.14
+radial_segments = 8
+rings = 3
+
+[sub_resource type="SphereMesh" id="Hair"]
+material = SubResource("Yarn")
+radius = 0.092
+height = 0.184
+radial_segments = 12
+rings = 5
+
+[sub_resource type="SphereMesh" id="Eye"]
+material = SubResource("Buttons")
+radius = 0.01
+height = 0.02
+radial_segments = 8
+rings = 3
+
+[node name="RagDoll" type="Node3D"]
+visible = false
+
+[node name="Head" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.35, 0)
+mesh = SubResource("Head")
+
+[node name="Hair" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.398, -0.035)
+scale = Vector3(1, 0.60, 0.80)
+mesh = SubResource("Hair")
+
+[node name="Braid" type="MeshInstance3D" parent="."]
+position = Vector3(0.083, 0.334, -0.039)
+rotation = Vector3(0, 0, 0.29)
+scale = Vector3(0.28, 0.78, 0.31)
+mesh = SubResource("Hair")
+
+[node name="Dress" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.19, 0)
+scale = Vector3(1, 1, 0.72)
+mesh = SubResource("Body")
+
+[node name="LeftArm" type="MeshInstance3D" parent="."]
+position = Vector3(-0.094, 0.238, 0.003)
+rotation = Vector3(0, 0, -0.97)
+mesh = SubResource("Limb")
+
+[node name="RightArm" type="MeshInstance3D" parent="."]
+position = Vector3(0.094, 0.238, 0.003)
+rotation = Vector3(0, 0, 0.97)
+mesh = SubResource("Limb")
+
+[node name="LeftLeg" type="MeshInstance3D" parent="."]
+position = Vector3(-0.052, 0.067, 0)
+rotation = Vector3(0, 0, -0.16)
+mesh = SubResource("Limb")
+
+[node name="RightLeg" type="MeshInstance3D" parent="."]
+position = Vector3(0.052, 0.067, 0)
+rotation = Vector3(0, 0, 0.16)
+mesh = SubResource("Limb")
+
+[node name="LeftEye" type="MeshInstance3D" parent="."]
+position = Vector3(-0.034, 0.353, 0.082)
+mesh = SubResource("Eye")
+
+[node name="RightEye" type="MeshInstance3D" parent="."]
+position = Vector3(0.034, 0.353, 0.082)
+mesh = SubResource("Eye")

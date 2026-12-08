@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Wood"]
+albedo_color = Color(0.26, 0.19, 0.11, 1)
+roughness = 0.94
+
+[sub_resource type="BoxMesh" id="Post"]
+material = SubResource("Wood")
+size = Vector3(0.24, 3.2, 0.24)
+
+[sub_resource type="BoxMesh" id="Beam"]
+material = SubResource("Wood")
+size = Vector3(0.27, 0.25, 3.9)
+
+[sub_resource type="StandardMaterial3D" id="Iron"]
+albedo_color = Color(0.11, 0.15, 0.14, 1)
+roughness = 0.82
+
+[sub_resource type="BoxMesh" id="Sign"]
+material = SubResource("Iron")
+size = Vector3(0.18, 0.46, 1.94)
+
+[node name="TrailExit" type="Node3D"]
+
+[node name="LeftPost" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.6, -1.65)
+rotation = Vector3(0.015, 0.1, 0)
+mesh = SubResource("Post")
+
+[node name="RightPost" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.6, 1.65)
+rotation = Vector3(-0.02, -0.07, 0)
+mesh = SubResource("Post")
+
+[node name="Beam" type="MeshInstance3D" parent="."]
+position = Vector3(0, 3.12, 0)
+mesh = SubResource("Beam")
+
+[node name="Sign" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.92, 0)
+mesh = SubResource("Sign")
+
+[node name="Destination" type="Label3D" parent="."]
+position = Vector3(-0.101, 2.92, 0)
+rotation = Vector3(0, -1.570796, 0)
+modulate = Color(0.92, 0.84, 0.60, 1)
+font_size = 34
+outline_size = 4
+pixel_size = 0.0048

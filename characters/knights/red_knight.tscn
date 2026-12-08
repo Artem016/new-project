@@ -9,8 +9,8 @@ radius = 0.38
 height = 2.0
 
 [node name="RedKnight" type="CharacterBody3D"]
-motion_mode = 1
-collision_mask = 5
+collision_mask = 7
+floor_snap_length = 0.35
 script = ExtResource("1_script")
 
 [node name="Model" parent="." instance=ExtResource("2_model")]

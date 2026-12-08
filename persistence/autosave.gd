@@ -10,7 +10,28 @@ static func save_checkpoint(checkpoint: Dictionary) -> Error:
 	file.set_value(SECTION, "version", VERSION)
 	for key: String in checkpoint:
 		file.set_value(SECTION, key, checkpoint[key])
+	return write_checkpoint(file)
 
+
+static func save_doll_progress(forest_monster_defeated: bool, doll_returned: bool) -> Error:
+	var file := ConfigFile.new()
+	var result := file.load(SAVE_PATH)
+	if result != OK:
+		return result
+	if file.get_value(SECTION, "version", 0) != VERSION:
+		return ERR_INVALID_DATA
+	file.set_value(SECTION, "doll_marker", true)
+	file.set_value(SECTION, "doll_collected", true)
+	var defeated_before: bool = file.get_value(SECTION, "forest_monster_defeated", false) == true
+	file.set_value(SECTION, "forest_monster_defeated", defeated_before or forest_monster_defeated)
+	if doll_returned and file.get_value(SECTION, "doll_returned", false) != true:
+		var potions: Variant = file.get_value(SECTION, "health_potions", 0)
+		file.set_value(SECTION, "health_potions", (maxi(potions, 0) if potions is int else 0) + 1)
+		file.set_value(SECTION, "doll_returned", true)
+	return write_checkpoint(file)
+
+
+static func write_checkpoint(file: ConfigFile) -> Error:
 	var path := ProjectSettings.globalize_path(SAVE_PATH)
 	var temporary_path := "%s.%d.tmp" % [path, OS.get_process_id()]
 	var result := file.save(temporary_path)
@@ -44,9 +65,15 @@ static func load_checkpoint() -> Dictionary:
 		"health": health,
 		"camera_yaw": camera_yaw,
 		"camera_pitch": camera_pitch,
+		"location": file.get_value(SECTION, "location", "marsh"),
+		"ambush_defeated": file.get_value(SECTION, "ambush_defeated", true) == true,
 		"monster_defeated": file.get_value(SECTION, "monster_defeated", false) == true,
 		"health_potions": maxi(health_potions, 0) if health_potions is int else 0,
 		"monster_position": monster_position if monster_position is Vector3 else Vector3.INF,
 		"monster_yaw": monster_yaw if monster_yaw is float and is_finite(monster_yaw) else 0.0,
 		"monster_looted": file.get_value(SECTION, "monster_looted", false) == true,
+		"doll_marker": file.get_value(SECTION, "doll_marker", false) == true,
+		"doll_collected": file.get_value(SECTION, "doll_collected", false) == true,
+		"doll_returned": file.get_value(SECTION, "doll_returned", false) == true,
+		"forest_monster_defeated": file.get_value(SECTION, "forest_monster_defeated", false) == true,
 	}

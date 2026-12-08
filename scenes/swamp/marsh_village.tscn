@@ -1,54 +1,86 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/swamp/marsh_village.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://scenes/swamp/cottage.tscn" id="2_cottage"]
+[ext_resource type="PackedScene" path="res://scenes/environment/trail_exit.tscn" id="3_exit"]
+[ext_resource type="Resource" path="res://scenes/swamp/marsh_village_terrain.res" id="4_terrain"]
+[ext_resource type="PackedScene" path="res://scenes/environment/buildings/village_house.tscn" id="6_house"]
+[ext_resource type="PackedScene" path="res://characters/villagers/elizabeth.tscn" id="7_elizabeth"]
 
-[node name="MarshVillage" type="Node3D"]
+[node name="MarshVillage" type="Node3D" node_paths=PackedStringArray("dialogue_partner")]
 script = ExtResource("1_script")
+terrain = ExtResource("4_terrain")
+dialogue_partner = NodePath("Houses/LaneHouse/Elizabeth")
+
+[node name="TrailExit" parent="." instance=ExtResource("3_exit")]
+position = Vector3(73, 0, 1.25)
+
+[node name="Destination" parent="TrailExit" index="4"]
+text = "Сосновый бор"
 
 [node name="Houses" type="Node3D" parent="."]
 
-[node name="WestFarm" parent="Houses" instance=ExtResource("2_cottage")]
-position = Vector3(-19, 0, 5.2)
-rotation = Vector3(0, 2.95, 0)
-scale = Vector3(1.09, 1.0, 1.13)
+[node name="WestFarm" parent="Houses" instance=ExtResource("6_house")]
+position = Vector3(-19, 0, 7.8)
+rotation = Vector3(0, 3.14159, 0)
+interior_type = 0
 
-[node name="WestCroft" parent="Houses" instance=ExtResource("2_cottage")]
-position = Vector3(-25, 0, -6.5)
-rotation = Vector3(0, 0.64, 0)
-scale = Vector3(0.88, 0.83, 0.92)
+[node name="WestCroft" parent="Houses" instance=ExtResource("6_house")]
+position = Vector3(-28, 0, -8)
+rotation = Vector3(0, 0.12000, 0)
+interior_type = 1
 
-[node name="LaneHouse" parent="Houses" instance=ExtResource("2_cottage")]
-position = Vector3(17.65, 0, -4.1)
-rotation = Vector3(0, -0.45, 0)
-scale = Vector3(1.12, 1.13, 1.18)
+[node name="LaneHouse" parent="Houses" instance=ExtResource("6_house")]
+position = Vector3(16.5, 0, -8)
+rotation = Vector3(0, 0.00000, 0)
+interior_type = 0
 
-[node name="FerryHouse" parent="Houses" instance=ExtResource("2_cottage")]
-position = Vector3(18.9, 0, 5.45)
-rotation = Vector3(0, -2.32, 0)
-scale = Vector3(1.27, 1.19, 1.12)
+[node name="Elizabeth" parent="Houses/LaneHouse" instance=ExtResource("7_elizabeth")]
+position = Vector3(-2.15, 0.025, 1.86)
+rotation = Vector3(0, 1.570796, 0)
 
-[node name="BorderHouse" parent="Houses" instance=ExtResource("2_cottage")]
-position = Vector3(24.8, 0, -7.7)
-rotation = Vector3(0, 0.32, 0)
-scale = Vector3(0.96, 0.96, 1.0)
+[node name="FerryHouse" parent="Houses" instance=ExtResource("6_house")]
+position = Vector3(20, 0, 7.9)
+rotation = Vector3(0, 3.26159, 0)
+interior_type = 2
 
-[node name="MarshCroft" parent="Houses" instance=ExtResource("2_cottage")]
-position = Vector3(28.7, 0, 7.65)
-rotation = Vector3(0, 2.68, 0)
-scale = Vector3(1.18, 0.91, 1.0)
+[node name="BorderHouse" parent="Houses" instance=ExtResource("6_house")]
+position = Vector3(28.6, 0, -7.2)
+rotation = Vector3(0, 0.09000, 0)
+interior_type = 2
 
-[node name="WillowHouse" parent="Houses" instance=ExtResource("2_cottage")]
-position = Vector3(34.15, 0, -4.05)
-rotation = Vector3(0, -0.36, 0)
-scale = Vector3(1.28, 1.12, 1.17)
+[node name="MarshCroft" parent="Houses" instance=ExtResource("6_house")]
+position = Vector3(33.1, 0, 8)
+rotation = Vector3(0, 3.14159, 0)
+interior_type = 0
 
-[node name="FarCottage" parent="Houses" instance=ExtResource("2_cottage")]
-position = Vector3(42.4, 0, 1.9)
-rotation = Vector3(0, -1.05, 0)
-scale = Vector3(1.04, 0.92, 1.12)
+[node name="WillowHouse" parent="Houses" instance=ExtResource("6_house")]
+position = Vector3(42, 0, -6.9)
+rotation = Vector3(0, -0.18000, 0)
+interior_type = 1
 
-[node name="HillShelter" parent="Houses" instance=ExtResource("2_cottage")]
+[node name="FarCottage" parent="Houses" instance=ExtResource("6_house")]
+position = Vector3(47.7, 0, 7.7)
+rotation = Vector3(0, 2.96159, 0)
+interior_type = 0
+
+[node name="HillShelter" parent="Houses" instance=ExtResource("6_house")]
 position = Vector3(20.8, 0, 32.2)
-rotation = Vector3(0, 3.14, 0)
-scale = Vector3(0.79, 0.72, 0.90)
+rotation = Vector3(0, 3.14159, 0)
+interior_type = 1
+
+[node name="WestStorehouse" parent="Houses" instance=ExtResource("6_house")]
+position = Vector3(-53, 0, -8)
+rotation = Vector3(0, 0.28000, 0)
+interior_type = 2
+
+[node name="OuterFarm" parent="Houses" instance=ExtResource("6_house")]
+position = Vector3(-62, 0, 8)
+rotation = Vector3(0, 2.94159, 0)
+interior_type = 0
+
+[node name="EastShelter" parent="Houses" instance=ExtResource("6_house")]
+position = Vector3(61.7, 0, -8.6)
+rotation = Vector3(0, 0.18000, 0)
+interior_type = 1
+
+[editable path="TrailExit"]

@@ -1,0 +1,69 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/woodland/pine_woodland.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/environment/trail_exit.tscn" id="2_exit"]
+[ext_resource type="Shader" path="res://scenes/swamp/swamp_ground.gdshader" id="3_ground"]
+[ext_resource type="Resource" path="res://scenes/woodland/pine_woodland_terrain.res" id="4_terrain"]
+[ext_resource type="Texture2D" path="res://assets/environment/terrain_noise.png" id="5_noise"]
+[ext_resource type="PackedScene" path="res://scenes/environment/buildings/village_house.tscn" id="6_house"]
+[ext_resource type="PackedScene" path="res://scenes/environment/props/rag_doll.tscn" id="7_doll"]
+
+[sub_resource type="ShaderMaterial" id="Ground"]
+shader = ExtResource("3_ground")
+shader_parameter/ground_noise = ExtResource("5_noise")
+shader_parameter/forest_floor = 1.0
+
+[node name="PineWoodland" type="Node3D" node_paths=PackedStringArray("doll", "forest_monster_spawn")]
+script = ExtResource("1_script")
+terrain_material = SubResource("Ground")
+terrain = ExtResource("4_terrain")
+doll = NodePath("Houses/StoneStorehouse/RagDoll")
+forest_monster_spawn = NodePath("Houses/StoneStorehouse/ForestMonsterSpawn")
+
+[node name="TrailExit" parent="." instance=ExtResource("2_exit")]
+position = Vector3(-73, 0, -1.25)
+rotation = Vector3(0, 3.141593, 0)
+
+[node name="Destination" parent="TrailExit" index="4"]
+text = "Болотная деревня"
+
+[node name="Houses" type="Node3D" parent="."]
+
+[node name="GateCabin" parent="Houses" instance=ExtResource("6_house")]
+position = Vector3(-57, 0, -9.6)
+rotation = Vector3(0, 0.20000, 0)
+interior_type = 1
+
+[node name="HunterLodge" parent="Houses" instance=ExtResource("6_house")]
+position = Vector3(-28, 0, 10.2)
+rotation = Vector3(0, 2.99159, 0)
+interior_type = 1
+
+[node name="ForesterCottage" parent="Houses" instance=ExtResource("6_house")]
+position = Vector3(15, 0, 10.8)
+rotation = Vector3(0, 3.27159, 0)
+interior_type = 0
+
+[node name="SupplyHouse" parent="Houses" instance=ExtResource("6_house")]
+position = Vector3(29, 0, 11.3)
+rotation = Vector3(0, 3.00159, 0)
+interior_type = 2
+
+[node name="EastCabin" parent="Houses" instance=ExtResource("6_house")]
+position = Vector3(57, 0, -10)
+rotation = Vector3(0, -0.19000, 0)
+interior_type = 1
+
+[node name="StoneStorehouse" parent="Houses" instance=ExtResource("6_house")]
+position = Vector3(65, 0, 10.5)
+rotation = Vector3(0, 3.26159, 0)
+interior_type = 2
+
+[node name="RagDoll" parent="Houses/StoneStorehouse" instance=ExtResource("7_doll")]
+position = Vector3(1.82, 0.675, -1.64)
+rotation = Vector3(0, -1.45, 0)
+
+[node name="ForestMonsterSpawn" type="Marker3D" parent="Houses/StoneStorehouse"]
+position = Vector3(5, 0, 9.5)
+
+[editable path="TrailExit"]

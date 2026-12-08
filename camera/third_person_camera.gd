@@ -4,7 +4,7 @@ const MOUSE_SENSITIVITY := 0.003
 const FOLLOW_DISTANCE := 4.0
 const SHOULDER_OFFSET := 0.7
 const FOCUS_HEIGHT := 1.5
-const SCENERY_COLLISION_MASK := 4
+const SCENERY_COLLISION_MASK := 6
 const WALL_CLEARANCE := 0.18
 
 @export var target: Node3D

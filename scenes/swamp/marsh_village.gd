@@ -1,56 +1,59 @@
-extends Node3D
+@tool
+extends "res://scenes/environment/location.gd"
 
+const NatureScatter = preload("res://scenes/environment/nature_scatter.gd")
 const WaterShader = preload("res://scenes/swamp/swamp_water.gdshader")
 const WOOD_DARK := Color(0.19, 0.134, 0.090)
 const WOOD_LIGHT := Color(0.43, 0.34, 0.23)
-const HOUSE_CORNERS := [Vector2(-2.10, -1.99), Vector2(2.10, -1.99), Vector2(2.10, 1.99), Vector2(-2.10, 1.99)]
-
-var water_outlines: Array[PackedVector2Array] = [
-	PackedVector2Array([
-		Vector2(-54, -46), Vector2(54, -46), Vector2(54, -12), Vector2(47, -16),
-		Vector2(40, -13.6), Vector2(34, -17.5), Vector2(29, -15.0), Vector2(22, -11.9),
-		Vector2(18, -15.7), Vector2(11, -13.5), Vector2(4, -15.9), Vector2(-3, -13.7),
-		Vector2(-10, -17), Vector2(-21, -19), Vector2(-31, -15), Vector2(-41, -18), Vector2(-54, -15.4),
-	]),
-	PackedVector2Array([
-		Vector2(-54, 15), Vector2(-44, 13.4), Vector2(-36, 16.3), Vector2(-28, 12.1),
-		Vector2(-20, 14.5), Vector2(-12, 12.3), Vector2(-3, 10.1), Vector2(4, 12.9),
-		Vector2(10, 10.5), Vector2(16, 13.6), Vector2(17, 27), Vector2(18.9, 35),
-		Vector2(24, 35.5), Vector2(27.5, 27), Vector2(28.5, 14), Vector2(36, 16.4),
-		Vector2(45, 12), Vector2(54, 15.7), Vector2(54, 46), Vector2(-54, 46),
-	]),
-	PackedVector2Array([
-		Vector2(5.3, -6.3), Vector2(8.7, -5.9), Vector2(12.1, -8.2), Vector2(11.9, -10.4),
-		Vector2(9.8, -11.6), Vector2(6.1, -10.5), Vector2(4.5, -8.1),
-	]),
-	PackedVector2Array([
-		Vector2(36.7, 7.1), Vector2(40.9, 5.1), Vector2(46, 6.7), Vector2(50.6, 8.6),
-		Vector2(46.2, 11.1), Vector2(39.1, 10.7), Vector2(35.9, 9.0),
-	]),
-]
-var house_outlines: Array[PackedVector2Array] = []
+const VILLAGE_MODEL := "res://assets/environment/medieval_village_megakit/gltf/%s.gltf"
+const WALKWAY_STARTS := [Vector2(15.8, 8.1), Vector2(22.7, -10.0), Vector2(8.3, -5.0)]
+const WALKWAY_ENDS := [Vector2(20.1, 26.4), Vector2(26.8, -29.8), Vector2(9.4, -10.6)]
+const WALKWAY_WIDTHS := [2.12, 1.85, 1.72]
+const WATER_LEVEL := -0.17
 
 var random := RandomNumberGenerator.new()
-var reeds: Array[Transform3D] = []
-var reed_colors: Array[Color] = []
-var branches: Array[Transform3D] = []
-var branch_colors: Array[Color] = []
-var crowns: Array[Transform3D] = []
-var crown_colors: Array[Color] = []
 var boards: Array[Transform3D] = []
 var board_colors: Array[Color] = []
+var shores: Array[Vector4] = []
+
+
+func _init() -> void:
+	water_outlines = [
+		PackedVector2Array([
+			Vector2(-76, -64), Vector2(76, -64), Vector2(76, -17), Vector2(65, -12), Vector2(54, -12), Vector2(47, -16),
+			Vector2(40, -13.6), Vector2(34, -17.5), Vector2(29, -15.0), Vector2(22, -11.9),
+			Vector2(18, -15.7), Vector2(11, -13.5), Vector2(4, -15.9), Vector2(-3, -13.7),
+			Vector2(-10, -17), Vector2(-21, -19), Vector2(-31, -15), Vector2(-41, -18), Vector2(-54, -15.4), Vector2(-65, -20.5), Vector2(-76, -17),
+		]),
+		PackedVector2Array([
+			Vector2(-76, 15), Vector2(-65, 18), Vector2(-54, 15), Vector2(-44, 13.4), Vector2(-36, 16.3), Vector2(-28, 12.1),
+			Vector2(-20, 14.5), Vector2(-12, 12.3), Vector2(-3, 10.1), Vector2(4, 12.9),
+			Vector2(10, 10.5), Vector2(16, 13.6), Vector2(17, 27), Vector2(18.9, 35),
+			Vector2(24, 35.5), Vector2(27.5, 27), Vector2(28.5, 14), Vector2(36, 16.4),
+			Vector2(45, 12), Vector2(54, 15.7), Vector2(64, 18), Vector2(76, 14), Vector2(76, 64), Vector2(-76, 64),
+		]),
+		PackedVector2Array([
+			Vector2(5.3, -6.3), Vector2(8.7, -5.9), Vector2(12.1, -8.2), Vector2(11.9, -10.4),
+			Vector2(9.8, -11.6), Vector2(6.1, -10.5), Vector2(4.5, -8.1),
+		]),
+		PackedVector2Array([
+			Vector2(36.7, 7.1), Vector2(40.9, 5.1), Vector2(46, 6.7), Vector2(50.6, 8.6),
+			Vector2(46.2, 11.1), Vector2(39.1, 10.7), Vector2(35.9, 9.0),
+		]),
+	]
 
 
 func _ready() -> void:
+	if Engine.is_editor_hint():
+		return
 	random.seed = 61227
+	super._ready()
 	var water := ShaderMaterial.new()
 	water.shader = WaterShader
 	for outline in water_outlines:
 		add_water(outline, water)
-	cache_house_outlines()
-	add_walkway(Vector2(15.8, 8.1), Vector2(20.1, 26.4), 2.12)
-	add_walkway(Vector2(22.7, -10.0), Vector2(26.8, -29.8), 1.85)
-	add_walkway(Vector2(8.3, -5.0), Vector2(9.4, -10.6), 1.72)
+	for index in range(WALKWAY_STARTS.size()):
+		add_walkway(WALKWAY_STARTS[index], WALKWAY_ENDS[index], WALKWAY_WIDTHS[index])
 	add_fence(Vector2(14.9, -6.5), Vector2(13.2, -11.1))
 	add_fence(Vector2(19.2, -1.75), Vector2(27.9, -2.42))
 	add_fence(Vector2(24.4, 5.23), Vector2(28.9, 5.05))
@@ -60,21 +63,61 @@ func _ready() -> void:
 	add_lantern(Vector2(26.5, 2.62))
 	add_lantern(Vector2(-16.2, 3.5))
 	plant_swamp()
+	add_yard_prop("Prop_Wagon", Vector3(-42, 0, 3.8), 0.3)
+	add_yard_prop("Prop_Crate", Vector3(-43.8, 0, 5.2), -0.3)
+	add_yard_prop("Prop_Crate", Vector3(57.0, 0, -6.8), -0.1)
 	add_instances("WeatheredWood", BoxMesh.new(), boards, board_colors)
-	var twig := CylinderMesh.new()
-	twig.top_radius = 0.29
-	twig.bottom_radius = 0.56
-	twig.height = 1.0
-	twig.radial_segments = 5
-	twig.rings = 0
-	add_instances("Trees", twig, branches, branch_colors)
-	add_instances("Rushes", twig, reeds, reed_colors, false)
-	var foliage := SphereMesh.new()
-	foliage.radius = 0.5
-	foliage.height = 1.0
-	foliage.radial_segments = 7
-	foliage.rings = 3
-	add_instances("Canopies", foliage, crowns, crown_colors)
+
+
+func prepare_relief() -> void:
+	cache_shores()
+	super.prepare_relief()
+
+
+func cache_shores() -> void:
+	shores.clear()
+	for outline in water_outlines:
+		for index in range(outline.size()):
+			var start := outline[index]
+			var end := outline[(index + 1) % outline.size()]
+			if (start.x == end.x and absf(start.x) == HALF_WIDTH) or (start.y == end.y and absf(start.y) == HALF_DEPTH):
+				continue
+			shores.append(Vector4(start.x, start.y, end.x, end.y))
+
+
+func marsh_height(point: Vector2) -> float:
+	var distance_squared := INF
+	for segment in shores:
+		var nearest := Geometry2D.get_closest_point_to_segment(point, Vector2(segment.x, segment.y), Vector2(segment.z, segment.w))
+		distance_squared = minf(distance_squared, point.distance_squared_to(nearest))
+	var shore_distance := sqrt(distance_squared)
+	for outline in water_outlines:
+		if Geometry2D.is_point_in_polygon(point, outline):
+			shore_distance = -shore_distance
+			break
+
+	var basin := lerpf(-0.88, 0.18, smoothstep(-3.0, 1.7, shore_distance))
+	var banks := 2.5 * hill(point, Vector2(-33, -10), Vector2(16, 8))
+	banks += 2.9 * hill(point, Vector2(33, -8), Vector2(14, 8))
+	banks += 1.8 * hill(point, Vector2(-18, 8), Vector2(11, 6))
+	banks += 1.25 * hill(point, Vector2(24, 21), Vector2(6, 12))
+	banks += 2.0 * hill(point, Vector2(-64, 9.5), Vector2(12, 8))
+	banks += 1.6 * hill(point, Vector2(61, -9), Vector2(12, 8))
+	banks += 0.40 * sin(point.x * 0.23 + point.y * 0.36) + 0.35
+	var road := smoothstep(2.2, 6.5, absf(point.y - trail_z(point.x)))
+	var clearing := smoothstep(8.0, 14.0, point.length())
+	var dry_ground := smoothstep(1.0, 4.0, shore_distance)
+	return basin - (1.0 - clearing) * 0.18 * dry_ground + banks * dry_ground * clearing * lerpf(0.22, 1.0, road)
+
+
+func ungraded_relief(point: Vector2) -> float:
+	var height := marsh_height(point)
+	for index in range(WALKWAY_STARTS.size()):
+		var nearest := Geometry2D.get_closest_point_to_segment(point, WALKWAY_STARTS[index], WALKWAY_ENDS[index])
+		var edge := 1.0 - smoothstep(WALKWAY_WIDTHS[index] * 0.5, WALKWAY_WIDTHS[index] * 0.5 + 2.0, point.distance_to(nearest))
+		height = lerpf(height, maxf(height, 0.03), edge)
+	var island := 1.0 - smoothstep(4.0, 8.0, point.distance_to(Vector2(20.8, 32.2)))
+	return lerpf(height, maxf(height, 0.25), island)
 
 
 func add_water(outline: PackedVector2Array, material: ShaderMaterial) -> void:
@@ -84,7 +127,7 @@ func add_water(outline: PackedVector2Array, material: ShaderMaterial) -> void:
 	for index in vertices:
 		var point := outline[index]
 		surface.surface_set_normal(Vector3.UP)
-		surface.surface_add_vertex(Vector3(point.x, 0.047, point.y))
+		surface.surface_add_vertex(Vector3(point.x, WATER_LEVEL, point.y))
 	surface.surface_end()
 	var pool := MeshInstance3D.new()
 	pool.mesh = surface
@@ -92,13 +135,24 @@ func add_water(outline: PackedVector2Array, material: ShaderMaterial) -> void:
 	add_child(pool)
 
 
-func cache_house_outlines() -> void:
-	for house: Node3D in $Houses.get_children():
-		var outline := PackedVector2Array()
-		for corner: Vector2 in HOUSE_CORNERS:
-			var point := house.to_global(Vector3(corner.x, 0, corner.y))
-			outline.append(Vector2(point.x, point.z))
-		house_outlines.append(outline)
+func add_yard_prop(model_name: String, point: Vector3, yaw: float) -> void:
+	var scene := load(VILLAGE_MODEL % model_name) as PackedScene
+	var prop := scene.instantiate() as Node3D
+	prop.position = ground_position(point)
+	prop.rotation.y = yaw
+	add_child(prop)
+	var mesh := prop.get_child(0) as MeshInstance3D
+	var bounds := mesh.transform * mesh.get_aabb()
+	var body := StaticBody3D.new()
+	body.collision_layer = VillageHouse.SCENERY_LAYER
+	body.collision_mask = 0
+	var shape := BoxShape3D.new()
+	shape.size = bounds.size
+	var collider := CollisionShape3D.new()
+	collider.shape = shape
+	collider.position = bounds.get_center()
+	body.add_child(collider)
+	prop.add_child(body)
 
 
 func add_walkway(start: Vector2, end: Vector2, width: float) -> void:
@@ -133,7 +187,8 @@ func add_fence(start: Vector2, end: Vector2) -> void:
 
 func add_board(point: Vector2, height: float, dimensions: Vector3, yaw: float) -> void:
 	var basis := Basis(Vector3.UP, yaw).scaled_local(dimensions)
-	boards.append(Transform3D(basis, Vector3(point.x, height, point.y)))
+	var base := ground_position(Vector3(point.x, 0, point.y))
+	boards.append(Transform3D(basis, base + Vector3.UP * height))
 	board_colors.append(WOOD_DARK.lerp(WOOD_LIGHT, random.randf_range(0.16, 0.82)))
 
 
@@ -150,7 +205,7 @@ func add_lantern(point: Vector2) -> void:
 	wick.material = flame
 	var lamp := MeshInstance3D.new()
 	lamp.mesh = wick
-	lamp.position = Vector3(point.x, 2.23, point.y - 0.39)
+	lamp.position = ground_position(Vector3(point.x, 0, point.y - 0.39)) + Vector3.UP * 2.23
 	add_child(lamp)
 	var light := OmniLight3D.new()
 	light.light_color = Color(1.0, 0.68, 0.36)
@@ -161,83 +216,58 @@ func add_lantern(point: Vector2) -> void:
 
 
 func plant_swamp() -> void:
-	for index in range(83):
-		var x := random.randf_range(-52.0, 52.0)
+	var nature := NatureScatter.new()
+	nature.name = "Nature"
+	nature.ground_position = ground_position
+	add_child(nature)
+	for index in range(117):
+		var x := random.randf_range(-72.0, 72.0)
 		var shore := -1.0 if index % 2 == 0 else 1.0
-		var z := shore * random.randf_range(16.0, 43.5)
-		# Leave an open approach to each of the two boardwalks and the peninsula.
-		if x > 13.5 and x < 30.0:
+		var z := shore * random.randf_range(17.5, 61.0)
+		# Leave the boardwalks and peninsula open.
+		if (x > 13.5 and x < 30.0) or is_near_house(Vector2(x, z)):
 			continue
-		add_tree(Vector2(x, z), random.randf_range(3.4, 8.2), index % 3 != 0)
-	add_tree(Vector2(8.5, -8.8), 5.8, false)
-	add_tree(Vector2(13.3, 6.9), 6.6, true)
-	add_tree(Vector2(20.1, -12.1), 6.1, false)
-	add_tree(Vector2(29.8, -2.5), 7.1, true)
-	add_tree(Vector2(-13.1, -9.0), 6.2, true)
-	branches.append(segment(Vector3(10.3, 0.24, 10.77), Vector3(14.1, 0.29, 12.26), 0.59))
-	branch_colors.append(Color(0.23, 0.164, 0.093))
-	branches.append(segment(Vector3(23.9, 0.18, -13.1), Vector3(27.1, 0.22, -13.91), 0.45))
-	branch_colors.append(Color(0.24, 0.18, 0.113))
+		var trees := NatureScatter.DEAD_TREES if index % 3 == 0 else NatureScatter.TWISTED_TREES
+		nature.place(trees[index % trees.size()], Vector2(x, z), random.randf_range(3.2, 7.4), random.randf_range(0.0, TAU), true)
+
+	for point: Vector2 in [Vector2(8.5, -8.8), Vector2(13.3, 6.9), Vector2(20.1, -12.1), Vector2(29.8, -2.5), Vector2(-13.1, -9.0)]:
+		if not is_near_house(point):
+			nature.place(NatureScatter.TWISTED_TREES[0], point, 5.2, random.randf_range(0.0, TAU), true)
+
+	var shore_index := 0
 	for outline in water_outlines:
 		for index in range(outline.size()):
 			var start := outline[index]
 			var end := outline[(index + 1) % outline.size()]
 			if start.distance_to(end) > 22.0:
 				continue
-			for _cluster in range(ceili(start.distance_to(end) / 2.8)):
-				var point := start.lerp(end, random.randf())
-				add_reed_cluster(point)
-	for index in range(30):
-		var x := random.randf_range(-44, 46)
-		var z := random.randf_range(4.7, 8.8) * (-1 if index % 2 == 0 else 1)
-		add_reed_cluster(Vector2(x, z))
+			for _cluster in range(ceili(start.distance_to(end) / 2.0)):
+				var point := start.lerp(end, random.randf()) + Vector2(random.randf_range(-0.75, 0.75), random.randf_range(-0.75, 0.75))
+				if is_near_house(point):
+					continue
+				var grass := NatureScatter.GRASSES[shore_index % NatureScatter.GRASSES.size()]
+				nature.place(grass, point, random.randf_range(0.35, 1.05), random.randf_range(0.0, TAU))
+				shore_index += 1
 
+	for index in range(90):
+		var point := Vector2(random.randf_range(-70.0, 70.0), random.randf_range(4.5, 9.0) * (-1 if index % 2 == 0 else 1))
+		if is_near_house(point):
+			continue
+		var cover := NatureScatter.BUSHES if index % 3 == 0 else NatureScatter.SMALL_PLANTS
+		var height := random.randf_range(0.42, 0.80) if index % 3 == 0 else random.randf_range(0.12, 0.35)
+		var variant := (floori(index / 3.0) + index % 3) % cover.size()
+		nature.place(cover[variant], point, height, random.randf_range(0.0, TAU))
 
-func add_tree(point: Vector2, height: float, leafy: bool) -> void:
-	var foot := Vector3(point.x, 0, point.y)
-	var crown := foot + Vector3(random.randf_range(-0.62, 0.62), height, random.randf_range(-0.74, 0.74))
-	var fork := foot.lerp(crown, 0.58)
-	var tree_color := Color(0.21, 0.163, 0.109).lerp(Color(0.35, 0.29, 0.19), random.randf())
-	branches.append(segment(foot, fork, height * 0.105))
-	branch_colors.append(tree_color)
-	branches.append(segment(fork, crown, height * 0.072))
-	branch_colors.append(tree_color)
-	for index in range(3):
-		var angle := index * TAU / 3.0 + random.randf_range(-0.30, 0.30)
-		var spread := random.randf_range(0.17, 0.37) * height
-		var tip := fork + Vector3(cos(angle) * spread, height * random.randf_range(0.21, 0.36), sin(angle) * spread)
-		branches.append(segment(fork, tip, height * 0.043))
-		branch_colors.append(tree_color.darkened(0.066))
-		var twig_tip := tip + Vector3(cos(angle + 0.82) * height * 0.14, height * 0.11, sin(angle + 0.82) * height * 0.14)
-		branches.append(segment(fork.lerp(tip, 0.62), twig_tip, height * 0.021))
-		branch_colors.append(tree_color)
-		if leafy:
-			add_crown(tip, height * random.randf_range(0.34, 0.62))
-	if leafy:
-		add_crown(crown, height * 0.52)
-
-
-func add_crown(point: Vector3, width: float) -> void:
-	var basis := Basis(Vector3.UP, random.randf_range(0, TAU)).scaled_local(Vector3(width, width * 0.62, width * 0.87))
-	crowns.append(Transform3D(basis, point))
-	crown_colors.append(Color(0.19, 0.24, 0.097).lerp(Color(0.43, 0.45, 0.22), random.randf_range(0.12, 0.85)))
-
-
-func add_reed_cluster(center: Vector2) -> void:
-	for index in range(9):
-		var point := center + Vector2(random.randf_range(-0.6, 0.6), random.randf_range(-0.6, 0.6))
-		var base := Vector3(point.x, 0.02, point.y)
-		var height := random.randf_range(0.31, 1.04)
-		var end := base + Vector3(random.randf_range(-0.14, 0.14), height, random.randf_range(-0.14, 0.14))
-		reeds.append(segment(base, end, random.randf_range(0.021, 0.048)))
-		reed_colors.append(Color(0.24, 0.28, 0.096).lerp(Color(0.66, 0.55, 0.26), random.randf()))
-
-
-func segment(start: Vector3, end: Vector3, width: float) -> Transform3D:
-	var direction := (end - start).normalized()
-	var side := direction.cross(Vector3.FORWARD).normalized()
-	var basis := Basis(side * width, end - start, side.cross(direction) * width)
-	return Transform3D(basis, (start + end) / 2.0)
+	var paving_count := NatureScatter.PAVING.size()
+	for index in range(paving_count * 4):
+		var side := -1.0 if index % 2 == 0 else 1.0
+		var x := (12.0 + floorf(float(index) * 0.5) * 3.0) * side
+		var lane_z := trail_z(x)
+		var stone := NatureScatter.PAVING[index % paving_count]
+		var point := Vector2(x, lane_z + random.randf_range(-0.74, 0.74))
+		if not is_near_house(point):
+			nature.place(stone, point, random.randf_range(0.09, 0.16), random.randf_range(0.0, TAU))
+	nature.build()
 
 
 func add_instances(node_name: String, mesh: PrimitiveMesh, transforms: Array[Transform3D], colors: Array[Color], cast_shadows: bool = true) -> void:

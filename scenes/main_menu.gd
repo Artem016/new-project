@@ -9,6 +9,19 @@ const AFTER_KNIGHTS := {
 	"camera_yaw": PI / 2.0,
 	"camera_pitch": 0.22,
 }
+const AFTER_MONSTER_LOOT := {
+	"location": Game.MARSH,
+	"position": Vector3(7.5, 0, -0.5),
+	"health": 100,
+	"camera_yaw": PI / 2.0,
+	"camera_pitch": 0.22,
+	"ambush_defeated": true,
+	"monster_defeated": true,
+	"monster_position": Vector3(6.0, 0, -0.5),
+	"monster_yaw": -PI / 2.0,
+	"monster_looted": true,
+	"health_potions": 1,
+}
 
 @onready var actions: HBoxContainer = $HUD/Actions
 @onready var start_button: Button = $HUD/Actions/StartButton
@@ -68,6 +81,11 @@ func _on_load_button_pressed() -> void:
 func _on_after_knights_pressed() -> void:
 	if OS.is_debug_build():
 		start_game(AFTER_KNIGHTS, true)
+
+
+func _on_after_monster_loot_pressed() -> void:
+	if OS.is_debug_build():
+		start_game(AFTER_MONSTER_LOOT, true)
 
 
 func _on_developer_back_pressed() -> void:

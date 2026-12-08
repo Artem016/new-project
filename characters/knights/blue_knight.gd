@@ -1,7 +1,7 @@
 extends CharacterBody3D
 
 const RedKnight = preload("res://characters/knights/red_knight.gd")
-const KnightModel = preload("res://characters/knights/knight_model.gd")
+const RangerModel = preload("res://characters/knights/ranger/ranger_model.gd")
 const Monster = preload("res://characters/monster/monster.gd")
 const ThirdPersonCamera = preload("res://camera/third_person_camera.gd")
 const MAX_HEALTH := 100
@@ -26,7 +26,7 @@ const COMBO_LENGTH := 3
 @export var game_over: Control
 @export var combo_hint: Label
 
-@onready var model: KnightModel = $Model
+@onready var model: RangerModel = $Model
 @onready var ground_bounds := ground.global_transform * ground.get_aabb()
 @onready var combo_window: Timer = $ComboWindow
 @onready var combo_lockout: Timer = $ComboLockout
@@ -88,7 +88,7 @@ func _physics_process(delta: float) -> void:
 	global_position.z = clampf(global_position.z, ground_bounds.position.z + GROUND_EDGE_MARGIN, ground_bounds.end.z - GROUND_EDGE_MARGIN)
 	if health > 0:
 		var travel := global_position - previous_position if is_on_floor() and not bursting else Vector3.ZERO
-		model.update_walk(global_basis.inverse() * travel, delta, sprinting)
+		model.update_movement(global_basis.inverse() * travel, delta, sprinting, is_on_floor(), velocity.y)
 
 
 func _unhandled_input(event: InputEvent) -> void:

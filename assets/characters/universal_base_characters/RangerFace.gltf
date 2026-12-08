@@ -1,0 +1,367 @@
+{
+  "asset": {
+    "version": "2.0",
+    "copyright": "Quaternius, Universal Base Characters (CC0 1.0)",
+    "extras": {
+      "source": "https://quaternius.com/packs/universalbasecharacters.html",
+      "sourceModel": "Superhero_Male_FullBody.gltf"
+    }
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "name": "RangerFace",
+      "mesh": 0
+    }
+  ],
+  "meshes": [
+    {
+      "name": "RangerFace",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 0
+        },
+        {
+          "attributes": {
+            "POSITION": 4,
+            "NORMAL": 5,
+            "TEXCOORD_0": 6
+          },
+          "indices": 7,
+          "material": 1
+        },
+        {
+          "attributes": {
+            "POSITION": 8,
+            "NORMAL": 9,
+            "TEXCOORD_0": 10
+          },
+          "indices": 11,
+          "material": 2
+        }
+      ]
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 646,
+      "type": "VEC3",
+      "min": [
+        -0.062340568751096725,
+        0.09505965723743959,
+        0.07432165014982178
+      ],
+      "max": [
+        0.062340568751096725,
+        0.12566747679462953,
+        0.11187794077634766
+      ]
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 646,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 646,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5123,
+      "count": 2952,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 4,
+      "componentType": 5126,
+      "count": 556,
+      "type": "VEC3",
+      "min": [
+        -0.04874879866838455,
+        0.08379926695576234,
+        0.06863410043954804
+      ],
+      "max": [
+        0.04874879866838455,
+        0.11374475970020814,
+        0.09803798812866166
+      ]
+    },
+    {
+      "bufferView": 5,
+      "componentType": 5126,
+      "count": 556,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 6,
+      "componentType": 5126,
+      "count": 556,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 7,
+      "componentType": 5123,
+      "count": 2304,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 8,
+      "componentType": 5126,
+      "count": 1619,
+      "type": "VEC3",
+      "min": [
+        -0.09207742683738562,
+        -0.09379563317546324,
+        -0.08874294143676803
+      ],
+      "max": [
+        0.09207742683738562,
+        0.21027674689045472,
+        0.13256918657064393
+      ]
+    },
+    {
+      "bufferView": 9,
+      "componentType": 5126,
+      "count": 1619,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 10,
+      "componentType": 5126,
+      "count": 1619,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 11,
+      "componentType": 5123,
+      "count": 8838,
+      "type": "SCALAR"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 7752,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 7752,
+      "byteLength": 7752,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 15504,
+      "byteLength": 5168,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 20672,
+      "byteLength": 5904,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 26576,
+      "byteLength": 6672,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 33248,
+      "byteLength": 6672,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 39920,
+      "byteLength": 4448,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 44368,
+      "byteLength": 4608,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 48976,
+      "byteLength": 19428,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 68404,
+      "byteLength": 19428,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 87832,
+      "byteLength": 12952,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 100784,
+      "byteLength": 17676,
+      "target": 34963
+    }
+  ],
+  "materials": [
+    {
+      "doubleSided": true,
+      "name": "MI_Hair_1",
+      "normalTexture": {
+        "index": 0
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 1
+        },
+        "metallicFactor": 0,
+        "roughnessFactor": 0.8227272629737854,
+        "baseColorFactor": [
+          0.078,
+          0.048,
+          0.033,
+          1.0
+        ]
+      }
+    },
+    {
+      "doubleSided": true,
+      "name": "MI_Eyes",
+      "normalTexture": {
+        "index": 2
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 3
+        },
+        "metallicFactor": 0,
+        "roughnessFactor": 0.34545454382896423
+      }
+    },
+    {
+      "doubleSided": true,
+      "name": "MI_Superhero_Male",
+      "normalTexture": {
+        "index": 4
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 5
+        },
+        "metallicFactor": 0,
+        "metallicRoughnessTexture": {
+          "index": 6
+        }
+      }
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    },
+    {
+      "sampler": 0,
+      "source": 1
+    },
+    {
+      "sampler": 0,
+      "source": 2
+    },
+    {
+      "sampler": 0,
+      "source": 3
+    },
+    {
+      "sampler": 0,
+      "source": 4
+    },
+    {
+      "sampler": 0,
+      "source": 5
+    },
+    {
+      "sampler": 0,
+      "source": 6
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/png",
+      "name": "T_Hair_1_Normal.png",
+      "uri": "T_Hair_1_Normal.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "T_Hair_1_BaseColor",
+      "uri": "T_Hair_1_BaseColor.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "T_Eye_Normal.png",
+      "uri": "T_Eye_Normal.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "T_Eye_Brown",
+      "uri": "T_Eye_Brown.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "T_Superhero_Male_Normal",
+      "uri": "T_Superhero_Male_Normal.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "T_Superhero_Male_Dark",
+      "uri": "T_Superhero_Male_Dark.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "T_Superhero_Male_Roughness",
+      "uri": "T_Superhero_Male_Roughness.png"
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987
+    }
+  ],
+  "buffers": [
+    {
+      "uri": "RangerFace.bin",
+      "byteLength": 118460
+    }
+  ]
+}

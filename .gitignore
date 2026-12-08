@@ -1,4 +1,31 @@
-# Godot 4+ specific ignores
+# Godot cache and local export files
 .godot/
 /android/
+/export_credentials.cfg
 /dist/
+desktop.ini
+
+# Windows launcher and exported game files
+/.newproject-release
+/NewProject.exe
+/NewProject.exe.previous
+/NewProject.pck
+/LegacyLauncher.exe
+/NewProject-windows-x64.zip
+/Godot-LICENSE.txt
+/Godot-COPYRIGHT.txt
+/play.bat.previous
+/play.bat.*.bak
+
+# Local save copies
+/autosave.cfg
+/autosave.cfg.*.tmp
+
+# Local instructions and old copies of scenes
+/AGENTS.md
+/knight.tscn
+/node_3d.tscn
+
+# Local copies of downloaded asset packs
+/assets/source_packs/*
+!/assets/source_packs/.gdignore

@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Steel"]
+albedo_color = Color(0.28, 0.33, 0.40, 1)
+metallic = 0.4
+roughness = 0.42
+
+[sub_resource type="StandardMaterial3D" id="Blue"]
+albedo_color = Color(0.065, 0.23, 0.52, 1)
+roughness = 0.78
+
+[sub_resource type="StandardMaterial3D" id="Brass"]
+albedo_color = Color(0.68, 0.48, 0.25, 1)
+metallic = 0.4
+roughness = 0.42
+
+[sub_resource type="CylinderMesh" id="Rim"]
+material = SubResource("Steel")
+top_radius = 0.303
+bottom_radius = 0.282
+height = 0.055
+radial_segments = 12
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Face"]
+material = SubResource("Blue")
+top_radius = 0.277
+bottom_radius = 0.277
+height = 0.018
+radial_segments = 12
+rings = 0
+
+[sub_resource type="BoxMesh" id="Band"]
+material = SubResource("Brass")
+size = Vector3(0.42, 0.032, 0.018)
+
+[sub_resource type="SphereMesh" id="Boss"]
+material = SubResource("Steel")
+radius = 0.076
+height = 0.10
+radial_segments = 10
+rings = 4
+
+[node name="Shield" type="Node3D"]
+
+[node name="Rim" type="MeshInstance3D" parent="."]
+rotation = Vector3(1.570796, 0, 0)
+mesh = SubResource("Rim")
+
+[node name="Face" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0.031)
+rotation = Vector3(1.570796, 0, 0)
+mesh = SubResource("Face")
+
+[node name="Band" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0.043)
+rotation = Vector3(0, 0, 0.785398)
+mesh = SubResource("Band")
+
+[node name="Boss" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0.061)
+rotation = Vector3(1.570796, 0, 0)
+mesh = SubResource("Boss")

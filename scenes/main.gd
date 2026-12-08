@@ -5,20 +5,47 @@ const RedKnight = preload("res://characters/knights/red_knight.gd")
 const RedKnightScene = preload("res://characters/knights/red_knight.tscn")
 const Monster = preload("res://characters/monster/monster.gd")
 const MonsterScene = preload("res://characters/monster/monster.tscn")
+const ForestMonster = preload("res://characters/monster/forest_monster.gd")
+const ForestMonsterScene = preload("res://characters/monster/forest_monster.tscn")
 const MonsterQuest = preload("res://ui/monster_quest.gd")
 const Inventory = preload("res://ui/inventory.gd")
 const Autosave = preload("res://persistence/autosave.gd")
+const WorldLocation = preload("res://scenes/environment/location.gd")
+const MaterialWarmup = preload("res://scenes/environment/material_warmup.gd")
+const Minimap = preload("res://ui/minimap.gd")
+const DialogueWheel = preload("res://ui/dialogue_wheel.gd")
+const ElizabethDialogue = preload("res://dialogue/elizabeth_dialogue.gd")
 const TALK_DISTANCE := 1.75
 const LOOT_DISTANCE := 2.1
+const TRAIL_DISTANCE := 3.2
+const MARSH := "marsh"
+const WOODLAND := "woodland"
+const LOCATIONS := {
+	MARSH: {"scene": "res://scenes/swamp/marsh_village.tscn", "title": "Болотная деревня"},
+	WOODLAND: {"scene": "res://scenes/woodland/pine_woodland.tscn", "title": "Сосновый бор"},
+}
 
 enum Stage { GRANDMOTHER, KNIGHTS, NOTICE, MONSTER, COMPLETE }
 
 @onready var player: BlueKnight = $BlueKnight
-@onready var grandmother: Node3D = $Grandmother
-@onready var ambush: Node3D = $Ambush
-@onready var notice_board: StaticBody3D = $NoticeBoard
+@onready var story: Node3D = $VillageStory
+@onready var grandmother: Node3D = $VillageStory/Grandmother
+@onready var ambush: Node3D = $VillageStory/Ambush
+@onready var notice_board: StaticBody3D = $VillageStory/NoticeBoard
+@onready var location_holder: Node3D = $Location
+@onready var ground: MeshInstance3D = $Ground
+@onready var ground_collision: CollisionShape3D = $Ground/GroundBody/CollisionShape3D
+@onready var marsh_ground_material: Material = ground.material_override
+@onready var sky: Environment = $WorldEnvironment.environment
+@onready var sun: DirectionalLight3D = $Sun
+@onready var minimap: Minimap = $HUD/Minimap
+@onready var location_name: Label = $HUD/LocationName
+@onready var loading_screen: Control = $HUD/LocationLoading
+@onready var loading_destination: Label = $HUD/LocationLoading/Center/Contents/Destination
+@onready var loading_status: Label = $HUD/LocationLoading/Center/Contents/Status
 @onready var talk_prompt: Label = $HUD/TalkPrompt
 @onready var dialogue: Control = $HUD/Dialogue
+@onready var dialogue_wheel: DialogueWheel = $HUD/DialogueWheel
 @onready var monster_quest: MonsterQuest = $HUD/MonsterQuest
 @onready var inventory: Inventory = $HUD/Inventory
 @onready var monster_health: ProgressBar = $HUD/MonsterHealth
@@ -28,6 +55,16 @@ enum Stage { GRANDMOTHER, KNIGHTS, NOTICE, MONSTER, COMPLETE }
 var checkpoint: Dictionary = {}
 var test_session := false
 var stage := Stage.GRANDMOTHER
+var location: WorldLocation
+var location_id := MARSH
+var loading_location := false
+var visited_locations: Dictionary[String, WorldLocation] = {}
+var doll_marker := false
+var doll_collected := false
+var doll_returned := false
+var village_monster: Monster
+var forest_monster: ForestMonster
+var forest_monster_defeated := false
 
 
 func _ready() -> void:
@@ -36,10 +73,25 @@ func _ready() -> void:
 	monster_quest.instructions_read.connect(_on_instructions_read)
 	inventory.toggle_requested.connect(_on_inventory_toggle)
 	inventory.drink_requested.connect(_on_inventory_drink)
-	if checkpoint.is_empty():
-		return
+	dialogue_wheel.closed.connect(_on_elizabeth_dialogue_closed)
+	dialogue_wheel.action_requested.connect(_on_elizabeth_dialogue_action)
+	if not checkpoint.is_empty():
+		restore_checkpoint()
+	var saved_location := WOODLAND if checkpoint.get("location") == WOODLAND else MARSH
+	load_location(saved_location)
 
-	remove_grandmother()
+
+func _exit_tree() -> void:
+	for visited in visited_locations.values():
+		if visited != location:
+			visited.free()
+
+
+func restore_checkpoint() -> void:
+	doll_returned = checkpoint.get("doll_returned", false)
+	doll_collected = doll_returned or checkpoint.get("doll_collected", false)
+	doll_marker = doll_collected or checkpoint.get("doll_marker", false)
+	forest_monster_defeated = checkpoint.get("forest_monster_defeated", false)
 	player.position = checkpoint["position"]
 	player.health = mini(checkpoint["health"], BlueKnight.MAX_HEALTH)
 	player.health_potions = checkpoint.get("health_potions", 0)
@@ -48,32 +100,82 @@ func _ready() -> void:
 	player.follow_camera.pitch = checkpoint["camera_pitch"]
 	player.rotation.y = player.follow_camera.yaw
 	player.follow_camera.update_view()
-	show_notice_board()
-	if checkpoint.get("monster_defeated", false):
-		stage = Stage.COMPLETE
-		restore_monster_corpse()
+	if checkpoint.get("ambush_defeated", true):
+		remove_grandmother()
+		show_notice_board()
+		if checkpoint.get("monster_defeated", false):
+			stage = Stage.COMPLETE
+			restore_monster_corpse()
 	if test_session:
 		show_save_notice("Тестовый запуск · без автосохранения")
 
 
 func _physics_process(_delta: float) -> void:
-	var near_interaction := false
-	match stage:
-		Stage.GRANDMOTHER:
-			near_interaction = is_near(grandmother)
-		Stage.NOTICE:
-			near_interaction = is_near(notice_board)
-		Stage.COMPLETE:
-			near_interaction = can_search_monster()
-	talk_prompt.visible = near_interaction and not player.in_dialogue
+	var prompt := ""
+	var door: WorldLocation.VillageHouse
+	if is_instance_valid(location):
+		location.update_interiors(player.global_position)
+		door = location.nearby_door(player.global_position)
+		if location_id == WOODLAND and is_instance_valid(forest_monster) and forest_monster.health > 0:
+			forest_monster.set_pursuit_active(player.health > 0 and not location.is_inside_house(player.global_position))
+	if player.health > 0 and not player.in_dialogue:
+		if near_trail_exit():
+			prompt = "Переход откроется после боя"
+			if can_travel():
+				prompt = "E — в Сосновый бор" if location_id == MARSH else "E — в Болотную деревню"
+		elif can_talk_to_elizabeth():
+			prompt = "E — поговорить с девочкой"
+		elif can_pick_up_doll():
+			prompt = "E — взять куклу"
+		elif door != null:
+			if door.is_open:
+				prompt = "E — закрыть дверь" if door.can_close_door(player.global_position) else "Отойдите от двери"
+			else:
+				prompt = "E — открыть дверь"
+		elif location_id == MARSH:
+			match stage:
+				Stage.GRANDMOTHER:
+					if is_near(grandmother):
+						prompt = "E — поговорить"
+				Stage.NOTICE:
+					if is_near(notice_board):
+						prompt = "E — читать объявления"
+				Stage.COMPLETE:
+					if can_search_monster():
+						prompt = "E — обыскать монстра"
+	talk_prompt.text = prompt
+	talk_prompt.visible = not prompt.is_empty()
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if player.health <= 0 or loading_location:
+		return
 	if stage == Stage.NOTICE and monster_quest.visible and event.is_action_pressed(&"ui_cancel"):
 		_on_quest_closed()
 		get_viewport().set_input_as_handled()
 		return
 	if not event.is_action_pressed(&"interact"):
+		return
+	if not player.in_dialogue and near_trail_exit():
+		if can_travel():
+			load_location(WOODLAND if location_id == MARSH else MARSH, true)
+		get_viewport().set_input_as_handled()
+		return
+	if not player.in_dialogue and is_instance_valid(location):
+		if can_talk_to_elizabeth():
+			open_elizabeth_dialogue()
+			get_viewport().set_input_as_handled()
+			return
+		if can_pick_up_doll():
+			pick_up_doll()
+			get_viewport().set_input_as_handled()
+			return
+		var door := location.nearby_door(player.global_position)
+		if door != null:
+			door.toggle_door(player.global_position)
+			get_viewport().set_input_as_handled()
+			return
+	if location_id != MARSH:
 		return
 
 	if stage == Stage.GRANDMOTHER:
@@ -102,6 +204,245 @@ func is_near(object: Node3D) -> bool:
 	return player.global_position.distance_squared_to(object.global_position) <= TALK_DISTANCE * TALK_DISTANCE
 
 
+func near_trail_exit() -> bool:
+	return is_instance_valid(location) and player.global_position.distance_squared_to(location.trail_exit.global_position) <= TRAIL_DISTANCE * TRAIL_DISTANCE
+
+
+func can_travel() -> bool:
+	return stage != Stage.KNIGHTS and stage != Stage.MONSTER
+
+
+func can_talk_to_elizabeth() -> bool:
+	if not is_instance_valid(location) or not is_instance_valid(location.dialogue_partner) or not can_travel():
+		return false
+	var house := location.dialogue_partner.get_parent() as WorldLocation.VillageHouse
+	return house.contains_interior(player.global_position) and is_near(location.dialogue_partner)
+
+
+func open_elizabeth_dialogue() -> void:
+	var partner := location.dialogue_partner
+	var focus: Node3D = partner.get_node("Focus")
+	set_modal_input(true)
+	get_tree().paused = true
+	var camera := player.follow_camera
+	player.model.hide()
+	camera.global_position = focus.global_position + partner.global_basis * Vector3(0.36, 0.25, 1.46)
+	camera.look_at(focus.global_position - Vector3.UP * 0.44, Vector3.UP)
+	var start := ElizabethDialogue.START
+	var speaker := ElizabethDialogue.SPEAKER
+	if doll_marker:
+		start = &"found" if doll_collected else &"waiting"
+		speaker = "Элизабет"
+	if doll_returned:
+		start = &"returned"
+	dialogue_wheel.open(ElizabethDialogue.LINES, start, speaker)
+
+
+func _on_elizabeth_dialogue_closed(completed: bool) -> void:
+	get_tree().paused = false
+	player.model.show()
+	player.follow_camera.update_view()
+	set_modal_input(false)
+	if not completed:
+		return
+	if not doll_marker:
+		doll_marker = true
+		update_doll_markers()
+		if can_save_exploration():
+			save_progress("Дальний дом отмечен на карте.")
+
+
+func _on_elizabeth_dialogue_action(action: StringName) -> void:
+	if action != &"return_doll" or not doll_collected or doll_returned:
+		return
+	doll_returned = true
+	player.health_potions += 1
+	update_doll_markers()
+	save_doll_progress("Получено зелье здоровья.")
+
+
+func update_doll_markers() -> void:
+	var target: Node3D
+	var show_doll := doll_marker and not doll_collected
+	if show_doll:
+		target = location.doll if location_id == WOODLAND else location.trail_exit
+	if is_instance_valid(location.doll):
+		location.doll.visible = show_doll
+	minimap.set_doll_marker(target)
+	minimap.set_elizabeth_marker(location.dialogue_partner if not show_doll and not doll_returned else null)
+
+
+func can_pick_up_doll() -> bool:
+	if not doll_marker or doll_collected or location_id != WOODLAND or not is_instance_valid(location.doll):
+		return false
+	var house := location.doll.get_parent() as WorldLocation.VillageHouse
+	return house.contains_interior(player.global_position) and is_near(location.doll)
+
+
+func pick_up_doll() -> void:
+	doll_collected = true
+	update_doll_markers()
+	save_doll_progress("Кукла найдена.")
+	spawn_forest_monster()
+
+
+func spawn_forest_monster() -> void:
+	if not doll_collected or forest_monster_defeated or is_instance_valid(forest_monster):
+		return
+	forest_monster = ForestMonsterScene.instantiate() as ForestMonster
+	forest_monster.position = ground_position(location.forest_monster_spawn.global_position)
+	forest_monster.ground_position = location.ground_position
+	forest_monster.hit_landed.connect(player.take_monster_hit)
+	forest_monster.health_changed.connect(_on_monster_health_changed)
+	forest_monster.defeated.connect(_on_forest_monster_defeated)
+	location.add_child(forest_monster)
+	forest_monster.target = player
+	forest_monster.face_target(player.global_position - forest_monster.global_position)
+	player.monster = forest_monster
+
+
+func _on_forest_monster_defeated() -> void:
+	forest_monster_defeated = true
+	save_doll_progress("Монстр в бору побеждён.")
+
+
+func save_doll_progress(message: String) -> void:
+	if can_save_exploration():
+		save_progress(message)
+		return
+	# Record the doll without replacing the position or story progress of an older victory.
+	var result := Autosave.save_doll_progress(forest_monster_defeated, doll_returned)
+	show_save_notice(message + (" Игра сохранена." if result == OK else " Не удалось сохранить игру."))
+
+
+func can_save_exploration() -> bool:
+	return test_session or stage >= Stage.NOTICE or not Autosave.load_checkpoint().get("ambush_defeated", false)
+
+
+func load_location(destination: String, travelling: bool = false) -> void:
+	loading_location = true
+	set_modal_input(true)
+	get_tree().paused = true
+	var destination_title: String = LOCATIONS[destination].title
+	var scene_path: String = LOCATIONS[destination].scene
+	loading_destination.text = destination_title
+	loading_status.text = "Загрузка локации…"
+	loading_screen.show()
+
+	var shown_at := Time.get_ticks_msec()
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+	await get_tree().process_frame
+	var first_visit := not visited_locations.has(destination)
+	var next_location := visited_locations.get(destination) as WorldLocation
+	if first_visit:
+		var scene := load(scene_path) as PackedScene
+		if scene != null:
+			next_location = scene.instantiate() as WorldLocation
+
+	if next_location == null:
+		loading_status.text = "Не удалось загрузить локацию"
+		await get_tree().create_timer(1.5).timeout
+		end_location_loading()
+		if location == null:
+			get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+		return
+
+	if location != null and location != next_location:
+		if location_id == WOODLAND and is_instance_valid(forest_monster):
+			forest_monster.set_pursuit_active(false)
+		location_holder.remove_child(location)
+	location = next_location
+	location_id = destination
+	if location.get_parent() == null:
+		if first_visit and not visited_locations.is_empty():
+			var visited: WorldLocation = visited_locations.values()[0]
+			location.house_models = visited.house_models
+			location.house_floors = visited.house_floors
+		location_holder.add_child(location)
+	visited_locations[destination] = location
+	var in_marsh := location_id == MARSH
+	player.monster = village_monster if in_marsh else forest_monster
+	_on_monster_health_changed(player.monster.health if is_instance_valid(player.monster) else 0)
+	story.visible = in_marsh
+	story.process_mode = Node.PROCESS_MODE_INHERIT if in_marsh else Node.PROCESS_MODE_DISABLED
+	ground.mesh = location.terrain.mesh
+	ground_collision.shape = location.terrain.collision
+	player.ground_bounds = ground.global_transform * ground.get_aabb()
+	ground.material_override = marsh_ground_material if in_marsh else location.terrain_material
+	if in_marsh:
+		if is_instance_valid(grandmother):
+			grandmother.position = ground_position(grandmother.position)
+		notice_board.position = ground_position(notice_board.position)
+		if is_instance_valid(player.monster):
+			var corpse_ground := ground_position(player.monster.position)
+			player.monster.position = location.accessible_spawn(corpse_ground)
+	sky.fog_density = 0.018 if in_marsh else 0.011
+	sky.fog_height_density = 0.075 if in_marsh else 0.038
+	sky.ambient_light_energy = 0.53 if in_marsh else 0.64
+	minimap.set_location(location)
+	update_doll_markers()
+	location_name.text = destination_title
+
+	if travelling:
+		var facing := -1.0 if in_marsh else 1.0
+		player.global_position = location.trail_exit.global_position + Vector3(facing * 4.1, 0.0, 0.0)
+		player.velocity = Vector3.ZERO
+		player.burst_time_left = 0.0
+		player.follow_camera.yaw = facing * PI / 2.0
+		player.rotation.y = player.follow_camera.yaw
+	var landing := ground_position(player.global_position)
+	player.global_position = location.accessible_spawn(landing) + Vector3.UP * 0.06
+	if not in_marsh:
+		spawn_forest_monster()
+	location.update_interiors(player.global_position)
+	player.follow_camera.update_view()
+	if first_visit and DisplayServer.get_name() != "headless":
+		await warm_location_materials()
+	var remaining := (120 - (Time.get_ticks_msec() - shown_at)) / 1000.0
+	if remaining > 0.0:
+		await get_tree().create_timer(remaining).timeout
+	await get_tree().process_frame
+	end_location_loading()
+	# An early trip in a new game must preserve an existing victory checkpoint.
+	if travelling and can_save_exploration():
+		save_progress("Переход завершён.")
+
+
+func warm_location_materials() -> void:
+	var warmup := MaterialWarmup.new()
+	add_child(warmup)
+	var sources: Array[Node] = [location]
+	var opponents := Node3D.new()
+	if visited_locations.size() == 1:
+		opponents.add_child(RedKnightScene.instantiate())
+		var monster := MonsterScene.instantiate() as Monster
+		var head: MeshInstance3D = monster.get_node("Model/UpperBody/RightArm/Mace/Head")
+		head.material_overlay = Monster.create_mace_glow()
+		opponents.add_child(monster)
+		var track := MeshInstance3D.new()
+		track.mesh = PlaneMesh.new()
+		track.material_override = Monster.create_dash_track_material()
+		opponents.add_child(track)
+		sources.append(opponents)
+		sources.append(story)
+	warmup.prepare(sources, sun, sky)
+	opponents.free()
+	await RenderingServer.frame_post_draw
+	warmup.queue_free()
+
+
+func end_location_loading() -> void:
+	loading_screen.hide()
+	loading_location = false
+	set_modal_input(false)
+	get_tree().paused = false
+
+
+func ground_position(point: Vector3) -> Vector3:
+	return location.ground_position(point) if is_instance_valid(location) else point
+
+
 func can_search_monster() -> bool:
 	var monster := player.monster
 	return is_instance_valid(monster) and monster.can_be_looted() and player.global_position.distance_squared_to(monster.loot_position()) <= LOOT_DISTANCE * LOOT_DISTANCE
@@ -113,6 +454,7 @@ func finish_dialogue() -> void:
 	for marker: Marker3D in ambush.get_children():
 		var enemy := RedKnightScene.instantiate() as RedKnight
 		enemy.transform = marker.transform
+		enemy.position = ground_position(enemy.position) + Vector3.UP * 0.04
 		enemy.target = player
 		enemy.attack_landed.connect(player.take_hit)
 		enemy.defeated.connect(_on_enemy_defeated)
@@ -140,7 +482,6 @@ func show_notice_board() -> void:
 	stage = Stage.NOTICE
 	notice_board.process_mode = Node.PROCESS_MODE_INHERIT
 	notice_board.show()
-	talk_prompt.text = "E — читать объявления"
 
 
 func set_modal_input(open: bool) -> void:
@@ -174,7 +515,8 @@ func _on_quest_accepted() -> void:
 
 func spawn_monster(world_position: Vector3, defeated: bool = false, yaw: float = 0.0) -> Monster:
 	var monster := MonsterScene.instantiate() as Monster
-	monster.position = to_local(world_position)
+	monster.position = to_local(ground_position(world_position))
+	monster.ground_position = ground_position
 	monster.rotation.y = yaw
 	monster.target = player
 	if defeated:
@@ -183,7 +525,8 @@ func spawn_monster(world_position: Vector3, defeated: bool = false, yaw: float =
 	monster.health_changed.connect(_on_monster_health_changed)
 	monster.defeated.connect(_on_monster_defeated)
 	player.monster = monster
-	add_child(monster)
+	village_monster = monster
+	story.add_child(monster)
 	return monster
 
 
@@ -198,7 +541,6 @@ func restore_monster_corpse() -> void:
 		corpse_yaw = atan2(toward_player.x, toward_player.z)
 	var corpse := spawn_monster(corpse_position, true, corpse_yaw)
 	corpse.looted = checkpoint.get("monster_looted", false)
-	talk_prompt.text = "E — обыскать монстра"
 
 
 func _on_instructions_read() -> void:
@@ -215,7 +557,6 @@ func _on_monster_health_changed(health: int) -> void:
 
 func _on_monster_defeated() -> void:
 	stage = Stage.COMPLETE
-	talk_prompt.text = "E — обыскать монстра"
 	save_progress("Победа!")
 
 
@@ -246,13 +587,19 @@ func save_progress(message: String) -> void:
 		"health": player.health,
 		"camera_yaw": camera.yaw,
 		"camera_pitch": camera.pitch,
+		"location": location_id,
+		"ambush_defeated": stage >= Stage.NOTICE,
 		"monster_defeated": stage == Stage.COMPLETE,
 		"health_potions": player.health_potions,
+		"doll_marker": doll_marker,
+		"doll_collected": doll_collected,
+		"doll_returned": doll_returned,
+		"forest_monster_defeated": forest_monster_defeated,
 	}
-	if stage == Stage.COMPLETE and is_instance_valid(player.monster):
-		progress["monster_position"] = player.monster.global_position
-		progress["monster_yaw"] = player.monster.rotation.y
-		progress["monster_looted"] = player.monster.looted
+	if stage == Stage.COMPLETE and is_instance_valid(village_monster):
+		progress["monster_position"] = village_monster.global_position
+		progress["monster_yaw"] = village_monster.rotation.y
+		progress["monster_looted"] = village_monster.looted
 	var result := Autosave.save_checkpoint(progress)
 	show_save_notice(message + (" Игра сохранена." if result == OK else " Не удалось сохранить игру."))
 
