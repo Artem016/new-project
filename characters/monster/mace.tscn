@@ -83,7 +83,9 @@ mesh = SubResource("Mesh_stud")
 position = Vector3(0, 0.345, 0)
 mesh = SubResource("Mesh_stud")
 
-[node name="Glow" type="OmniLight3D" parent="Head"]
+[node name="Light" type="Node3D" parent="Head" groups=["world_lights"]]
+
+[node name="Glow" type="OmniLight3D" parent="Head/Light"]
 visible = false
 light_energy = 2.4
 omni_range = 3.2

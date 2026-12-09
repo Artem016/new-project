@@ -1,0 +1,100 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/pause_menu.gd" id="1_script"]
+
+[sub_resource type="StyleBoxFlat" id="Style_panel"]
+bg_color = Color(0.061, 0.07, 0.08, 0.99)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.59, 0.48, 0.32, 1)
+
+[node name="PauseMenu" type="ColorRect"]
+process_mode = 2
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.025, 0.03, 0.038, 0.69)
+script = ExtResource("1_script")
+
+[node name="Center" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+theme_override_styles/panel = SubResource("Style_panel")
+
+[node name="Margin" type="MarginContainer" parent="Center/Panel"]
+custom_minimum_size = Vector2(360, 0)
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 24
+
+[node name="Contents" type="VBoxContainer" parent="Center/Panel/Margin"]
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Center/Panel/Margin/Contents"]
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(0.96, 0.83, 0.59, 1)
+theme_override_font_sizes/font_size = 30
+text = "Пауза"
+
+[node name="Actions" type="VBoxContainer" parent="Center/Panel/Margin/Contents"]
+unique_name_in_owner = true
+theme_override_constants/separation = 10
+
+[node name="Resume" type="Button" parent="Center/Panel/Margin/Contents/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+theme_override_font_sizes/font_size = 20
+text = "Продолжить"
+
+[node name="Settings" type="Button" parent="Center/Panel/Margin/Contents/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+theme_override_font_sizes/font_size = 20
+text = "Настройки"
+
+[node name="Graphics" type="VBoxContainer" parent="Center/Panel/Margin/Contents"]
+unique_name_in_owner = true
+visible = false
+theme_override_constants/separation = 10
+
+[node name="Shadows" type="CheckButton" parent="Center/Panel/Margin/Contents/Graphics"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+theme_override_font_sizes/font_size = 20
+button_pressed = true
+text = "Тени"
+
+[node name="Lights" type="CheckButton" parent="Center/Panel/Margin/Contents/Graphics"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+theme_override_font_sizes/font_size = 20
+button_pressed = true
+text = "Источники освещения"
+
+[node name="SaveError" type="Label" parent="Center/Panel/Margin/Contents/Graphics"]
+unique_name_in_owner = true
+visible = false
+theme_override_colors/font_color = Color(1.0, 0.72, 0.65, 1)
+text = "Не удалось сохранить настройки"
+
+[node name="Back" type="Button" parent="Center/Panel/Margin/Contents/Graphics"]
+custom_minimum_size = Vector2(0, 44)
+theme_override_font_sizes/font_size = 20
+text = "Назад · Esc"
+
+[connection signal="pressed" from="Center/Panel/Margin/Contents/Actions/Resume" to="." method="_on_resume_pressed"]
+[connection signal="pressed" from="Center/Panel/Margin/Contents/Actions/Settings" to="." method="_on_settings_pressed"]
+[connection signal="toggled" from="Center/Panel/Margin/Contents/Graphics/Shadows" to="." method="_on_graphics_toggled"]
+[connection signal="toggled" from="Center/Panel/Margin/Contents/Graphics/Lights" to="." method="_on_graphics_toggled"]
+[connection signal="pressed" from="Center/Panel/Margin/Contents/Graphics/Back" to="." method="_on_back_pressed"]

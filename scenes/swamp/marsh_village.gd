@@ -212,6 +212,7 @@ func add_lantern(point: Vector2) -> void:
 	light.light_energy = 1.12
 	light.omni_range = 5.4
 	light.position = lamp.position
+	light.add_to_group(&"world_lights")
 	add_child(light)
 
 

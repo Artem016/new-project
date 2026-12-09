@@ -16,6 +16,7 @@
 [ext_resource type="Script" path="res://ui/minimap_terrain.gd" id="15_map_terrain"]
 [ext_resource type="Texture2D" path="res://assets/environment/terrain_noise.png" id="16_noise"]
 [ext_resource type="PackedScene" path="res://ui/dialogue_wheel.tscn" id="17_dialogue"]
+[ext_resource type="PackedScene" path="res://ui/pause_menu.tscn" id="18_pause"]
 
 [sub_resource type="ProceduralSkyMaterial" id="Sky_overcast_material"]
 sky_top_color = Color(0.29, 0.36, 0.38, 1)
@@ -70,7 +71,7 @@ script = ExtResource("3_main")
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_marsh")
 
-[node name="Sun" type="DirectionalLight3D" parent="."]
+[node name="Sun" type="DirectionalLight3D" parent="." groups=["world_lights"]]
 rotation = Vector3(-0.52, -0.84, 0)
 light_color = Color(1, 0.91, 0.73, 1)
 light_energy = 0.91
@@ -356,5 +357,7 @@ vertical_alignment = 1
 [node name="LocationLoading" parent="HUD" instance=ExtResource("12_loading")]
 
 [node name="DialogueWheel" parent="HUD" instance=ExtResource("17_dialogue")]
+
+[node name="PauseMenu" parent="HUD" instance=ExtResource("18_pause")]
 
 [connection signal="timeout" from="HUD/SaveNoticeTimer" to="HUD/SaveNotice" method="hide"]

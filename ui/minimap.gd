@@ -20,6 +20,8 @@ var location: WorldLocation
 var doll_target: Node3D
 var elizabeth_target: Node3D
 var update_left := 0.0
+var camera_yaw := 0.0
+var world_to_map := Transform2D.IDENTITY
 
 
 func _ready() -> void:
@@ -44,16 +46,18 @@ func set_elizabeth_marker(target: Node3D) -> void:
 
 func _process(delta: float) -> void:
 	update_left -= delta
-	if update_left <= 0.0:
+	if update_left <= 0.0 or camera_yaw != player.follow_camera.yaw:
 		update_left = UPDATE_INTERVAL
 		update_map()
 
 
 func update_map() -> void:
+	camera_yaw = player.follow_camera.yaw
 	var player_position := player.global_position
-	var zoom := map_scale()
-	terrain.scale = Vector2.ONE * zoom
-	terrain.position = (size * 0.5 - Vector2.ONE * INSET) - Vector2(player_position.x, player_position.z) * zoom
+	# At zero yaw the camera faces +Z, which projects down on the map.
+	var centered := Transform2D(camera_yaw + PI, Vector2.ONE * map_scale(), 0.0, size * 0.5)
+	world_to_map = centered.translated_local(-Vector2(player_position.x, player_position.z))
+	terrain.transform = world_to_map.translated(-Vector2.ONE * INSET)
 	queue_redraw()
 
 
@@ -86,8 +90,7 @@ func _draw() -> void:
 
 
 func map_position(world_position: Vector3) -> Vector2:
-	var offset := world_position - player.global_position
-	return size * 0.5 + Vector2(offset.x, offset.z) * map_scale()
+	return world_to_map * Vector2(world_position.x, world_position.z)
 
 
 func map_scale() -> float:
@@ -127,7 +130,7 @@ func draw_elizabeth_marker(world_position: Vector3, area: Rect2) -> void:
 func draw_player() -> void:
 	var center := size * 0.5
 	var world_forward := player.global_basis.z
-	var forward := Vector2(world_forward.x, world_forward.z).normalized()
+	var forward := world_to_map.basis_xform(Vector2(world_forward.x, world_forward.z)).normalized()
 	var side := forward.orthogonal()
 	var arrow := PackedVector2Array([
 		center + forward * 9.0,

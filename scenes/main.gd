@@ -9,6 +9,7 @@ const ForestMonster = preload("res://characters/monster/forest_monster.gd")
 const ForestMonsterScene = preload("res://characters/monster/forest_monster.tscn")
 const MonsterQuest = preload("res://ui/monster_quest.gd")
 const Inventory = preload("res://ui/inventory.gd")
+const PauseMenu = preload("res://ui/pause_menu.gd")
 const Autosave = preload("res://persistence/autosave.gd")
 const WorldLocation = preload("res://scenes/environment/location.gd")
 const MaterialWarmup = preload("res://scenes/environment/material_warmup.gd")
@@ -48,6 +49,7 @@ enum Stage { GRANDMOTHER, KNIGHTS, NOTICE, MONSTER, COMPLETE }
 @onready var dialogue_wheel: DialogueWheel = $HUD/DialogueWheel
 @onready var monster_quest: MonsterQuest = $HUD/MonsterQuest
 @onready var inventory: Inventory = $HUD/Inventory
+@onready var pause_menu: PauseMenu = $HUD/PauseMenu
 @onready var monster_health: ProgressBar = $HUD/MonsterHealth
 @onready var save_notice: Label = $HUD/SaveNotice
 @onready var save_notice_timer: Timer = $HUD/SaveNoticeTimer
@@ -73,10 +75,13 @@ func _ready() -> void:
 	monster_quest.instructions_read.connect(_on_instructions_read)
 	inventory.toggle_requested.connect(_on_inventory_toggle)
 	inventory.drink_requested.connect(_on_inventory_drink)
+	pause_menu.resume_requested.connect(_on_pause_resume)
+	pause_menu.graphics_changed.connect(apply_graphics_settings)
 	dialogue_wheel.closed.connect(_on_elizabeth_dialogue_closed)
 	dialogue_wheel.action_requested.connect(_on_elizabeth_dialogue_action)
 	if not checkpoint.is_empty():
 		restore_checkpoint()
+	apply_graphics_settings()
 	var saved_location := WOODLAND if checkpoint.get("location") == WOODLAND else MARSH
 	load_location(saved_location)
 
@@ -153,6 +158,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if stage == Stage.NOTICE and monster_quest.visible and event.is_action_pressed(&"ui_cancel"):
 		_on_quest_closed()
 		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed(&"ui_cancel") and not player.in_dialogue:
+		get_viewport().set_input_as_handled()
+		set_modal_input(true)
+		get_tree().paused = true
+		pause_menu.open()
 		return
 	if not event.is_action_pressed(&"interact"):
 		return
@@ -299,6 +310,7 @@ func spawn_forest_monster() -> void:
 	forest_monster.target = player
 	forest_monster.face_target(player.global_position - forest_monster.global_position)
 	player.monster = forest_monster
+	apply_graphics_settings()
 
 
 func _on_forest_monster_defeated() -> void:
@@ -396,6 +408,7 @@ func load_location(destination: String, travelling: bool = false) -> void:
 	if not in_marsh:
 		spawn_forest_monster()
 	location.update_interiors(player.global_position)
+	apply_graphics_settings()
 	player.follow_camera.update_view()
 	if first_visit and DisplayServer.get_name() != "headless":
 		await warm_location_materials()
@@ -491,6 +504,19 @@ func set_modal_input(open: bool) -> void:
 	talk_prompt.hide()
 
 
+func _on_pause_resume() -> void:
+	pause_menu.hide()
+	set_modal_input(false)
+	get_tree().paused = false
+
+
+func apply_graphics_settings() -> void:
+	var lights_enabled := pause_menu.lights_enabled
+	sun.shadow_enabled = pause_menu.shadows_enabled and lights_enabled
+	for light: Node3D in get_tree().get_nodes_in_group(&"world_lights"):
+		light.visible = lights_enabled
+
+
 func _on_quest_closed() -> void:
 	monster_quest.hide()
 	set_modal_input(false)
@@ -527,6 +553,7 @@ func spawn_monster(world_position: Vector3, defeated: bool = false, yaw: float =
 	player.monster = monster
 	village_monster = monster
 	story.add_child(monster)
+	apply_graphics_settings()
 	return monster
 
 

@@ -44,6 +44,7 @@ func build(shared_models: Dictionary[String, PackedScene], shared_floors: Dictio
 	light.distance_fade_enabled = true
 	light.distance_fade_begin = 9.0
 	light.distance_fade_length = 4.0
+	light.add_to_group(&"world_lights")
 	interior.add_child(light)
 	interior.hide()
 
