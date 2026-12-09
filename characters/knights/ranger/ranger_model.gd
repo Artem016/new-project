@@ -1,14 +1,22 @@
 extends Node3D
 
 const MotionSource = preload("res://assets/characters/universal_animation_library/UAL1_Standard.glb")
+const CombatSource = preload("res://assets/characters/universal_animation_library_2/UAL2_SwordAndShield.glb")
 const Sword = preload("res://characters/knights/sword.tscn")
 const Shield = preload("res://characters/knights/ranger/ranger_shield.tscn")
 const Face = preload("res://assets/characters/universal_base_characters/RangerFace.gltf")
 const Clothing = preload("res://characters/knights/ranger/ranger_clothing.gdshader")
-const CLIPS := [
+const CLIPS: Array[StringName] = [
 	&"Idle", &"Walk", &"Sprint", &"Jump", &"Jump_Land",
-	&"Sword_Attack", &"Punch_Jab", &"Roll", &"Hit_Chest", &"Death01",
+	&"Roll", &"Hit_Chest", &"Death01",
 ]
+const COMBO_CLIPS: Array[StringName] = [&"Sword_Regular_A", &"Sword_Regular_B", &"Sword_Regular_C"]
+const COMBO_RECOVERIES: Array[StringName] = [&"Sword_Regular_A_Rec", &"Sword_Regular_B_Rec"]
+const COMBO_HIT_FRAMES := [8.0, 8.0, 20.0]
+const STRIKE_STEP_START_FRAMES := [1.0, 4.0, 5.0]
+const STRIKE_STEP_DISTANCES := [0.32, 0.16, 0.42]
+const COMBAT_CLIP_FPS := 30.0
+const BLOCK_CLIP := &"Shield_OneShot"
 
 @onready var body: Node3D = $Ranger
 @onready var skeleton: Skeleton3D = $Ranger/Armature/Skeleton3D
@@ -31,14 +39,22 @@ func _ready() -> void:
 
 
 func ranger_animations() -> AnimationLibrary:
-	var source := MotionSource.instantiate()
+	var library := AnimationLibrary.new()
+	add_retargeted_clips(library, MotionSource, CLIPS)
+	var combat_clips: Array[StringName] = [BLOCK_CLIP]
+	combat_clips.append_array(COMBO_CLIPS)
+	combat_clips.append_array(COMBO_RECOVERIES)
+	add_retargeted_clips(library, CombatSource, combat_clips)
+	return library
+
+
+func add_retargeted_clips(library: AnimationLibrary, scene: PackedScene, clips: Array[StringName]) -> void:
+	var source := scene.instantiate()
 	var source_skeleton := source.get_node("Armature/Skeleton3D") as Skeleton3D
 	var source_player := source.get_node("AnimationPlayer") as AnimationPlayer
-	var library := AnimationLibrary.new()
-	for clip in CLIPS:
+	for clip in clips:
 		library.add_animation(clip, retarget_animation(source_player.get_animation(clip), source_skeleton))
 	source.free()
-	return library
 
 
 func retarget_animation(original: Animation, source_skeleton: Skeleton3D) -> Animation:
@@ -100,6 +116,13 @@ func is_animating() -> bool:
 	return action != null and action.is_running()
 
 
+func is_attacking() -> bool:
+	if not is_animating():
+		return false
+	var clip := motion.assigned_animation
+	return clip in COMBO_CLIPS or clip in COMBO_RECOVERIES
+
+
 func update_movement(local_motion: Vector3, delta: float, sprinting: bool, grounded: bool, vertical_speed: float) -> void:
 	if is_animating():
 		airborne = airborne or not grounded
@@ -149,21 +172,40 @@ func begin_action(clip: StringName, duration: float, backwards: bool = false) ->
 	return action
 
 
-func combo_strike(step: int, duration: float, impact: Callable, finishing: bool = false) -> Tween:
-	var strike := begin_action(&"Sword_Attack", duration, step == 2 and not finishing)
-	var contact := duration * 0.54
-	if finishing or step == 3:
-		var lean := -0.35 if step == 3 and not finishing else 0.27
-		strike.tween_property(body, "rotation:x", lean, contact)
-	else:
-		strike.tween_interval(contact)
+func combo_strike(step: int, impact: Callable) -> Tween:
+	var clip := COMBO_CLIPS[step - 1]
+	var duration := motion.get_animation(clip).length
+	var contact := combo_contact_time(step)
+	var strike := begin_action(clip, duration)
+	strike.tween_interval(contact)
 	strike.tween_callback(impact)
-	strike.tween_property(body, "rotation:x", 0.0, duration - contact)
+	strike.tween_interval(duration - contact)
 	return strike
 
 
+func combo_contact_time(step: int) -> float:
+	return COMBO_HIT_FRAMES[step - 1] / COMBAT_CLIP_FPS
+
+
+func strike_step_speed(step: int, delta: float) -> float:
+	var start: float = STRIKE_STEP_START_FRAMES[step - 1] / COMBAT_CLIP_FPS
+	var contact := combo_contact_time(step)
+	var elapsed := action.get_total_elapsed_time()
+	var progress := smoothstep(start, contact, elapsed)
+	var next_progress := smoothstep(start, contact, elapsed + delta)
+	return (next_progress - progress) * STRIKE_STEP_DISTANCES[step - 1] / delta
+
+
+func combo_recovery(step: int) -> Tween:
+	var clip := COMBO_RECOVERIES[step - 1]
+	var duration := motion.get_animation(clip).length
+	var recovery := begin_action(clip, duration)
+	recovery.tween_interval(duration)
+	return recovery
+
+
 func block() -> void:
-	begin_action(&"Punch_Jab", 0.42).tween_interval(0.42)
+	begin_action(BLOCK_CLIP, 0.42).tween_interval(0.42)
 
 
 func dodge(duration: float) -> void:

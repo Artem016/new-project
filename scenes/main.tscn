@@ -17,6 +17,7 @@
 [ext_resource type="Texture2D" path="res://assets/environment/terrain_noise.png" id="16_noise"]
 [ext_resource type="PackedScene" path="res://ui/dialogue_wheel.tscn" id="17_dialogue"]
 [ext_resource type="PackedScene" path="res://ui/pause_menu.tscn" id="18_pause"]
+[ext_resource type="Script" path="res://ui/loot_markers.gd" id="19_loot"]
 
 [sub_resource type="ProceduralSkyMaterial" id="Sky_overcast_material"]
 sky_top_color = Color(0.29, 0.36, 0.38, 1)
@@ -110,11 +111,6 @@ combo_hint = NodePath("../HUD/ComboHint")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="BlueKnight"]
 position = Vector3(0, 1, 0)
 shape = SubResource("Shape_knight")
-
-[node name="ComboWindow" type="Timer" parent="BlueKnight"]
-process_callback = 0
-wait_time = 1.0
-one_shot = true
 
 [node name="ComboLockout" type="Timer" parent="BlueKnight"]
 process_callback = 0
@@ -328,6 +324,13 @@ theme_override_colors/font_color = Color(0.72, 0.74, 0.76, 1)
 theme_override_font_sizes/font_size = 16
 text = "E — продолжить"
 horizontal_alignment = 2
+
+[node name="LootMarkers" type="Control" parent="HUD"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("19_loot")
 
 [node name="MonsterQuest" parent="HUD" instance=ExtResource("8_quest")]
 

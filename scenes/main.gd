@@ -9,6 +9,8 @@ const ForestMonster = preload("res://characters/monster/forest_monster.gd")
 const ForestMonsterScene = preload("res://characters/monster/forest_monster.tscn")
 const MonsterQuest = preload("res://ui/monster_quest.gd")
 const Inventory = preload("res://ui/inventory.gd")
+const LootMarkers = preload("res://ui/loot_markers.gd")
+const LootChest = preload("res://scenes/environment/props/loot_chest.gd")
 const PauseMenu = preload("res://ui/pause_menu.gd")
 const Autosave = preload("res://persistence/autosave.gd")
 const WorldLocation = preload("res://scenes/environment/location.gd")
@@ -17,7 +19,6 @@ const Minimap = preload("res://ui/minimap.gd")
 const DialogueWheel = preload("res://ui/dialogue_wheel.gd")
 const ElizabethDialogue = preload("res://dialogue/elizabeth_dialogue.gd")
 const TALK_DISTANCE := 1.75
-const LOOT_DISTANCE := 2.1
 const TRAIL_DISTANCE := 3.2
 const MARSH := "marsh"
 const WOODLAND := "woodland"
@@ -49,6 +50,7 @@ enum Stage { GRANDMOTHER, KNIGHTS, NOTICE, MONSTER, COMPLETE }
 @onready var dialogue_wheel: DialogueWheel = $HUD/DialogueWheel
 @onready var monster_quest: MonsterQuest = $HUD/MonsterQuest
 @onready var inventory: Inventory = $HUD/Inventory
+@onready var loot_markers: LootMarkers = $HUD/LootMarkers
 @onready var pause_menu: PauseMenu = $HUD/PauseMenu
 @onready var monster_health: ProgressBar = $HUD/MonsterHealth
 @onready var save_notice: Label = $HUD/SaveNotice
@@ -67,6 +69,7 @@ var doll_returned := false
 var village_monster: Monster
 var forest_monster: ForestMonster
 var forest_monster_defeated := false
+var opened_chests := PackedStringArray()
 
 
 func _ready() -> void:
@@ -100,6 +103,9 @@ func restore_checkpoint() -> void:
 	player.position = checkpoint["position"]
 	player.health = mini(checkpoint["health"], BlueKnight.MAX_HEALTH)
 	player.health_potions = checkpoint.get("health_potions", 0)
+	player.gold = checkpoint.get("gold", 0)
+	var saved_chests: PackedStringArray = checkpoint.get("opened_chests", PackedStringArray())
+	opened_chests = saved_chests.duplicate()
 	player.update_health_bar()
 	player.follow_camera.yaw = checkpoint["camera_yaw"]
 	player.follow_camera.pitch = checkpoint["camera_pitch"]
@@ -116,6 +122,7 @@ func restore_checkpoint() -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	update_loot_markers()
 	var prompt := ""
 	var door: WorldLocation.VillageHouse
 	if is_instance_valid(location):
@@ -132,6 +139,8 @@ func _physics_process(_delta: float) -> void:
 			prompt = "E — поговорить с девочкой"
 		elif can_pick_up_doll():
 			prompt = "E — взять куклу"
+		elif loot_markers.focused_target != null:
+			prompt = "Открыть сундук" if loot_markers.focused_target is LootChest else "Обыскать монстра"
 		elif door != null:
 			if door.is_open:
 				prompt = "E — закрыть дверь" if door.can_close_door(player.global_position) else "Отойдите от двери"
@@ -145,9 +154,6 @@ func _physics_process(_delta: float) -> void:
 				Stage.NOTICE:
 					if is_near(notice_board):
 						prompt = "E — читать объявления"
-				Stage.COMPLETE:
-					if can_search_monster():
-						prompt = "E — обыскать монстра"
 	talk_prompt.text = prompt
 	talk_prompt.visible = not prompt.is_empty()
 
@@ -181,6 +187,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			pick_up_doll()
 			get_viewport().set_input_as_handled()
 			return
+		if search_focused_loot():
+			get_viewport().set_input_as_handled()
+			return
 		var door := location.nearby_door(player.global_position)
 		if door != null:
 			door.toggle_door(player.global_position)
@@ -201,11 +210,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif stage == Stage.NOTICE and not monster_quest.visible and is_near(notice_board):
 		set_modal_input(true)
 		monster_quest.open_notice()
-	elif stage == Stage.COMPLETE and can_search_monster():
-		player.monster.looted = true
-		player.health_potions += 1
-		talk_prompt.hide()
-		save_progress("Найдено зелье здоровья.")
 	else:
 		return
 	get_viewport().set_input_as_handled()
@@ -372,6 +376,9 @@ func load_location(destination: String, travelling: bool = false) -> void:
 			location.house_models = visited.house_models
 			location.house_floors = visited.house_floors
 		location_holder.add_child(location)
+		for house: WorldLocation.VillageHouse in location.houses.get_children():
+			if house.loot_chest != null and not house.loot_chest.opened and house.loot_chest.loot_id in opened_chests:
+				house.loot_chest.open_chest(true)
 	visited_locations[destination] = location
 	var in_marsh := location_id == MARSH
 	player.monster = village_monster if in_marsh else forest_monster
@@ -456,9 +463,47 @@ func ground_position(point: Vector3) -> Vector3:
 	return location.ground_position(point) if is_instance_valid(location) else point
 
 
-func can_search_monster() -> bool:
-	var monster := player.monster
-	return is_instance_valid(monster) and monster.can_be_looted() and player.global_position.distance_squared_to(monster.loot_position()) <= LOOT_DISTANCE * LOOT_DISTANCE
+func update_loot_markers() -> void:
+	if player.in_dialogue or player.health <= 0 or loading_location or not is_instance_valid(location):
+		loot_markers.clear_targets()
+		return
+	var targets: Dictionary[Node3D, Vector3] = {}
+	for house: WorldLocation.VillageHouse in location.houses.get_children():
+		var chest := house.loot_chest
+		if chest != null and not chest.opened and house.contains_interior(player.global_position):
+			targets[chest] = chest.marker_position()
+	if location_id == MARSH and stage == Stage.COMPLETE and is_instance_valid(village_monster) and village_monster.can_be_looted():
+		targets[village_monster] = village_monster.loot_position() + Vector3.UP * 0.6
+	loot_markers.update_targets(player.follow_camera, player.global_position, targets)
+
+
+func search_focused_loot() -> bool:
+	var target := loot_markers.focused_target
+	if target is LootChest and not target.opened:
+		var chest := target as LootChest
+		chest.open_chest()
+		opened_chests.append(chest.loot_id)
+		player.gold += chest.gold
+		player.health_potions += chest.health_potions
+		var rewards := PackedStringArray()
+		if chest.gold > 0:
+			rewards.append("Золото +%d" % chest.gold)
+		if chest.health_potions > 0:
+			rewards.append("Зелье здоровья +%d" % chest.health_potions)
+		var message := " · ".join(rewards)
+		if can_save_exploration():
+			save_progress(message)
+		else:
+			show_save_notice(message)
+	elif target == village_monster and is_instance_valid(village_monster) and village_monster.can_be_looted():
+		village_monster.looted = true
+		player.health_potions += 1
+		save_progress("Найдено зелье здоровья.")
+	else:
+		return false
+	loot_markers.clear_targets()
+	talk_prompt.hide()
+	return true
 
 
 func finish_dialogue() -> void:
@@ -502,6 +547,7 @@ func set_modal_input(open: bool) -> void:
 	player.follow_camera.set_process_input(not open)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if open else Input.MOUSE_MODE_CAPTURED
 	talk_prompt.hide()
+	loot_markers.clear_targets()
 
 
 func _on_pause_resume() -> void:
@@ -594,14 +640,17 @@ func _on_inventory_toggle() -> void:
 		get_tree().paused = false
 	elif not get_tree().paused and not player.in_dialogue and player.health > 0:
 		set_modal_input(true)
-		inventory.open(player.health, BlueKnight.MAX_HEALTH, player.health_potions)
+		inventory.open(player.health, BlueKnight.MAX_HEALTH, player.health_potions, player.gold)
 		get_tree().paused = true
 
 
 func _on_inventory_drink() -> void:
 	if inventory.visible and player.drink_health_potion():
-		inventory.refresh(player.health, BlueKnight.MAX_HEALTH, player.health_potions)
-		save_progress("Здоровье восстановлено.")
+		inventory.refresh(player.health, BlueKnight.MAX_HEALTH, player.health_potions, player.gold)
+		if can_save_exploration():
+			save_progress("Здоровье восстановлено.")
+		else:
+			show_save_notice("Здоровье восстановлено.")
 
 
 func save_progress(message: String) -> void:
@@ -618,6 +667,8 @@ func save_progress(message: String) -> void:
 		"ambush_defeated": stage >= Stage.NOTICE,
 		"monster_defeated": stage == Stage.COMPLETE,
 		"health_potions": player.health_potions,
+		"gold": player.gold,
+		"opened_chests": opened_chests,
 		"doll_marker": doll_marker,
 		"doll_collected": doll_collected,
 		"doll_returned": doll_returned,

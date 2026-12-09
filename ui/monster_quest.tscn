@@ -96,7 +96,7 @@ text = "WASD — движение · Мышь — обзор\nShift — бег �
 
 [node name="ComboTiming" type="Label" parent="Center/Panel/Margin/Controls"]
 theme_override_font_sizes/font_size = 18
-text = "Продолжай комбо в течение секунды после окончания взмаха."
+text = "Для следующего удара нажми ЛКМ, когда появится подсказка."
 autowrap_mode = 2
 
 [node name="Fight" type="Button" parent="Center/Panel/Margin/Controls"]

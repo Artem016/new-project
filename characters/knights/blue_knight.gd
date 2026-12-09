@@ -17,7 +17,6 @@ const HIT_PUSH_DURATION := 0.20
 const GROUND_EDGE_MARGIN := 1.0
 const ATTACK_REACH := 1.4
 const ATTACK_DAMAGE := 10
-const ATTACK_TIME := 0.7
 const COMBO_LENGTH := 3
 
 @export var follow_camera: ThirdPersonCamera
@@ -28,7 +27,6 @@ const COMBO_LENGTH := 3
 
 @onready var model: RangerModel = $Model
 @onready var ground_bounds := ground.global_transform * ground.get_aabb()
-@onready var combo_window: Timer = $ComboWindow
 @onready var combo_lockout: Timer = $ComboLockout
 @onready var defense_cooldown: Timer = $DefenseCooldown
 
@@ -36,26 +34,30 @@ var opponents: Array[RedKnight] = []
 var monster: Monster
 var health: int = MAX_HEALTH
 var health_potions := 0
+var gold := 0
 var in_dialogue := false
 var jump_buffer_left := 0.0
 var burst_time_left := 0.0
 var burst_velocity := Vector3.ZERO
 var combo_step := 0
 var swing_active := false
+var combo_input_open := false
+var next_strike_queued := false
 
 
 func _ready() -> void:
 	health_bar.max_value = MAX_HEALTH
 	update_health_bar()
-	combo_window.timeout.connect(break_combo)
 	combo_lockout.timeout.connect(combo_hint.hide)
 
 
 func _physics_process(delta: float) -> void:
-	var forward := follow_camera.flat_forward()
 	var horizontal_velocity := Vector3.ZERO
 	var sprinting := false
-	if health > 0 and not in_dialogue:
+	if in_dialogue:
+		burst_time_left = 0.0
+	if health > 0 and not in_dialogue and not model.is_attacking():
+		var forward := follow_camera.flat_forward()
 		var movement := Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back")
 		sprinting = Input.is_action_pressed(&"sprint")
 		var speed := SPRINT_SPEED if sprinting else MOVE_SPEED
@@ -67,13 +69,13 @@ func _physics_process(delta: float) -> void:
 			jump_buffer_left = JUMP_BUFFER
 	else:
 		jump_buffer_left = 0.0
-		if in_dialogue:
-			burst_time_left = 0.0
 
 	var bursting := burst_time_left > 0.0
 	if bursting:
 		horizontal_velocity = burst_velocity * minf(burst_time_left / delta, 1.0)
 		burst_time_left = maxf(burst_time_left - delta, 0.0)
+	elif swing_active and combo_step > 0 and is_on_floor() and not in_dialogue:
+		horizontal_velocity = global_basis.z * model.strike_step_speed(combo_step, delta)
 	velocity.x = horizontal_velocity.x
 	velocity.z = horizontal_velocity.z
 	velocity.y -= GRAVITY * delta
@@ -104,27 +106,32 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func attack() -> void:
-	if not combo_lockout.is_stopped():
+	if not combo_lockout.is_stopped() or burst_time_left > 0.0:
 		return
 	if swing_active:
-		if combo_step != 0:
-			break_combo()
+		if combo_step > 0 and combo_step < COMBO_LENGTH:
+			if combo_input_open:
+				next_strike_queued = true
+				combo_hint.hide()
+			else:
+				break_combo()
 		return
-	if model.is_animating() or burst_time_left > 0.0:
+	if combo_step == 0 and model.is_animating():
 		return
+	start_swing()
 
-	combo_window.stop()
+
+func start_swing() -> void:
 	combo_hint.hide()
+	combo_input_open = false
+	next_strike_queued = false
 	combo_step += 1
 	swing_active = true
 	var target := find_attack_target()
 	if target != null:
 		face_position(target.global_position)
-	var finishing := target is Monster and (target as Monster).health <= ATTACK_DAMAGE
-	if combo_step == COMBO_LENGTH and is_on_floor():
-		velocity.y = JUMP_SPEED
-	var swing := model.combo_strike(combo_step, ATTACK_TIME, hit_combo_target, finishing)
-	swing.finished.connect(_on_swing_finished, CONNECT_ONE_SHOT)
+	var swing := model.combo_strike(combo_step, hit_combo_target)
+	swing.finished.connect(_on_swing_finished.bind(combo_step), CONNECT_ONE_SHOT)
 
 
 func find_attack_target() -> Node3D:
@@ -150,24 +157,32 @@ func hit_combo_target() -> void:
 		boss.take_hit(ATTACK_DAMAGE)
 		if boss.health == 0:
 			combo_step = 0
+	if combo_step > 0 and combo_step < COMBO_LENGTH:
+		combo_input_open = true
+		combo_hint.text = "ЛКМ — продолжить комбо"
+		combo_hint.show()
 
 
-func _on_swing_finished() -> void:
+func _on_swing_finished(step: int) -> void:
 	swing_active = false
-	if combo_step == 0 or combo_step == COMBO_LENGTH:
+	if step == COMBO_LENGTH:
 		combo_step = 0
 		return
-	combo_hint.text = "ЛКМ — продолжить комбо"
-	combo_hint.show()
-	combo_window.start()
+	if next_strike_queued:
+		start_swing()
+		return
+	var recovery := model.combo_recovery(step)
+	if combo_step > 0:
+		recovery.finished.connect(break_combo, CONNECT_ONE_SHOT)
 
 
 func cancel_combo() -> void:
-	combo_window.stop()
-	combo_step = 0
-	if swing_active:
+	if swing_active or combo_step > 0:
 		model.reset_pose()
-		swing_active = false
+	combo_step = 0
+	swing_active = false
+	combo_input_open = false
+	next_strike_queued = false
 	if combo_lockout.is_stopped():
 		combo_hint.hide()
 

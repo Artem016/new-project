@@ -42,11 +42,15 @@ rotation = Vector3(0, 1.570796, 0)
 position = Vector3(20, 0, 7.9)
 rotation = Vector3(0, 3.26159, 0)
 interior_type = 2
+chest_loot_id = "marsh_ferry_house"
+chest_gold = 7
 
 [node name="BorderHouse" parent="Houses" instance=ExtResource("6_house")]
 position = Vector3(28.6, 0, -7.2)
 rotation = Vector3(0, 0.09000, 0)
 interior_type = 2
+chest_loot_id = "marsh_border_house"
+chest_health_potions = 1
 
 [node name="MarshCroft" parent="Houses" instance=ExtResource("6_house")]
 position = Vector3(33.1, 0, 8)
@@ -72,6 +76,8 @@ interior_type = 1
 position = Vector3(-53, 0, -8)
 rotation = Vector3(0, 0.28000, 0)
 interior_type = 2
+chest_loot_id = "marsh_west_storehouse"
+chest_gold = 10
 
 [node name="OuterFarm" parent="Houses" instance=ExtResource("6_house")]
 position = Vector3(-62, 0, 8)

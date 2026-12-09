@@ -1,5 +1,6 @@
 extends Node3D
 
+const LootChest = preload("res://scenes/environment/props/loot_chest.gd")
 const BUILDING_PATH := "res://assets/environment/medieval_village_megakit/gltf/%s.gltf"
 const FURNITURE_PATH := "res://assets/environment/fantasy_props_megakit/gltf/%s.gltf"
 const HALF_SIZE := 3.0
@@ -17,8 +18,12 @@ const FOOTPRINT := [
 enum Interior { COTTAGE, LODGE, STOREHOUSE }
 
 @export var interior_type: Interior
+@export var chest_loot_id: String
+@export var chest_gold := 0
+@export var chest_health_potions := 0
 
 var interior: Node3D
+var loot_chest: LootChest
 var hinge: Node3D
 var door_collision: CollisionShape3D
 var blocking_shapes: Array[CollisionShape3D] = []
@@ -146,7 +151,13 @@ func furnish() -> void:
 	add_model(FURNITURE_PATH, "Lantern_Wall", Vector3(-2.78, 1.32, 0.1), PI * 0.5, interior, Vector3.ONE * 0.42)
 
 	if store:
-		place_furniture("Chest_Wood", Vector3(-2.07, FLOOR_HEIGHT, -1.74), 0.0, furniture)
+		var chest := place_furniture("Chest_Wood", Vector3(-2.07, FLOOR_HEIGHT, -1.74), 0.0, furniture)
+		if not chest_loot_id.is_empty():
+			loot_chest = LootChest.new()
+			loot_chest.loot_id = chest_loot_id
+			loot_chest.gold = chest_gold
+			loot_chest.health_potions = chest_health_potions
+			chest.add_child(loot_chest)
 		place_furniture("Barrel_Apples", Vector3(-2.1, FLOOR_HEIGHT, -0.4), 0, furniture)
 		place_furniture("Barrel", Vector3(-2.2, FLOOR_HEIGHT, 0.62), 0, furniture)
 		place_furniture("Crate_Wooden", Vector3(-2.13, FLOOR_HEIGHT, 1.66), 0.10, furniture, 0.78)
@@ -177,7 +188,7 @@ func find_model(path: String) -> PackedScene:
 	return models[path]
 
 
-func place_furniture(model_name: String, point: Vector3, yaw: float, body: StaticBody3D, size: float = 1.0) -> void:
+func place_furniture(model_name: String, point: Vector3, yaw: float, body: StaticBody3D, size: float = 1.0) -> Node3D:
 	var model := add_model(FURNITURE_PATH, model_name, point, yaw, interior, Vector3.ONE * size)
 	var bounds := AABB()
 	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
@@ -186,6 +197,7 @@ func place_furniture(model_name: String, point: Vector3, yaw: float, body: Stati
 	if bounds.has_volume():
 		var dimensions := bounds.size * size
 		add_box(body, model.transform * bounds.get_center(), dimensions, yaw)
+	return model
 
 
 func add_box(body: StaticBody3D, point: Vector3, size: Vector3, yaw: float = 0.0) -> CollisionShape3D:

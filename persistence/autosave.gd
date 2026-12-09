@@ -58,6 +58,8 @@ static func load_checkpoint() -> Dictionary:
 	if not camera_yaw is float or not is_finite(camera_yaw) or not camera_pitch is float or not is_finite(camera_pitch):
 		return {}
 	var health_potions: Variant = file.get_value(SECTION, "health_potions", 0)
+	var gold: Variant = file.get_value(SECTION, "gold", 0)
+	var opened_chests: Variant = file.get_value(SECTION, "opened_chests", PackedStringArray())
 	var monster_position: Variant = file.get_value(SECTION, "monster_position", Vector3.INF)
 	var monster_yaw: Variant = file.get_value(SECTION, "monster_yaw", 0.0)
 	return {
@@ -69,6 +71,8 @@ static func load_checkpoint() -> Dictionary:
 		"ambush_defeated": file.get_value(SECTION, "ambush_defeated", true) == true,
 		"monster_defeated": file.get_value(SECTION, "monster_defeated", false) == true,
 		"health_potions": maxi(health_potions, 0) if health_potions is int else 0,
+		"gold": maxi(gold, 0) if gold is int else 0,
+		"opened_chests": opened_chests if opened_chests is PackedStringArray else PackedStringArray(),
 		"monster_position": monster_position if monster_position is Vector3 else Vector3.INF,
 		"monster_yaw": monster_yaw if monster_yaw is float and is_finite(monster_yaw) else 0.0,
 		"monster_looted": file.get_value(SECTION, "monster_looted", false) == true,
