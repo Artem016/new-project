@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://ui/inventory.gd" id="1_script"]
 [ext_resource type="Theme" path="res://ui/player_health_theme.tres" id="2_health"]
+[ext_resource type="PackedScene" path="res://ui/ring_inspection.tscn" id="3_inspection"]
 
 [sub_resource type="StyleBoxFlat" id="Style_panel"]
 bg_color = Color(0.061, 0.07, 0.08, 0.99)
@@ -95,5 +96,7 @@ columns = 4
 custom_minimum_size = Vector2(0, 44)
 theme_override_font_sizes/font_size = 20
 text = "Закрыть · Tab"
+
+[node name="RingInspection" parent="." instance=ExtResource("3_inspection")]
 
 [connection signal="pressed" from="Center/Panel/Margin/Contents/Close" to="." method="_on_close_pressed"]

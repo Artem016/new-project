@@ -1,0 +1,142 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Wool"]
+albedo_color = Color(0.35, 0.27, 0.15, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="Leather"]
+albedo_color = Color(0.17, 0.12, 0.095, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Skin"]
+albedo_color = Color(0.67, 0.47, 0.36, 1)
+roughness = 0.86
+
+[sub_resource type="StandardMaterial3D" id="Hair"]
+albedo_color = Color(0.66, 0.65, 0.60, 1)
+roughness = 0.94
+
+[sub_resource type="SphereMesh" id="Ellipsoid"]
+radius = 1.0
+height = 2.0
+radial_segments = 12
+rings = 6
+
+[sub_resource type="CylinderMesh" id="Coat"]
+material = SubResource("Wool")
+top_radius = 0.8
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 10
+
+[sub_resource type="CylinderMesh" id="Stick"]
+material = SubResource("Leather")
+top_radius = 0.027
+bottom_radius = 0.020
+height = 0.96
+radial_segments = 8
+
+[sub_resource type="CapsuleShape3D" id="Body"]
+radius = 0.23
+height = 1.63
+
+[node name="Elder" type="StaticBody3D"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.82, 0)
+shape = SubResource("Body")
+
+[node name="Focus" type="Marker3D" parent="."]
+position = Vector3(0, 1.47, 0.12)
+
+[node name="Coat" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.92, 0)
+scale = Vector3(0.26, 0.76, 0.17)
+mesh = SubResource("Coat")
+
+[node name="Belt" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.85, 0)
+scale = Vector3(0.257, 0.054, 0.173)
+material_override = SubResource("Leather")
+mesh = SubResource("Ellipsoid")
+
+[node name="LeftBoot" type="MeshInstance3D" parent="."]
+position = Vector3(-0.115, 0.25, 0.04)
+scale = Vector3(0.10, 0.25, 0.128)
+material_override = SubResource("Leather")
+mesh = SubResource("Ellipsoid")
+
+[node name="RightBoot" type="MeshInstance3D" parent="."]
+position = Vector3(0.115, 0.25, 0.04)
+scale = Vector3(0.10, 0.25, 0.128)
+material_override = SubResource("Leather")
+mesh = SubResource("Ellipsoid")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.48, 0.05)
+scale = Vector3(0.151, 0.173, 0.139)
+material_override = SubResource("Skin")
+mesh = SubResource("Ellipsoid")
+
+[node name="Hair" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.55, -0.006)
+scale = Vector3(0.156, 0.118, 0.119)
+material_override = SubResource("Hair")
+mesh = SubResource("Ellipsoid")
+
+[node name="Beard" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.36, 0.128)
+rotation = Vector3(0.19, 0, 0)
+scale = Vector3(0.13, 0.145, 0.081)
+material_override = SubResource("Hair")
+mesh = SubResource("Ellipsoid")
+
+[node name="Nose" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.465, 0.182)
+scale = Vector3(0.038, 0.034, 0.043)
+material_override = SubResource("Skin")
+mesh = SubResource("Ellipsoid")
+
+[node name="LeftEye" type="MeshInstance3D" parent="."]
+position = Vector3(-0.057, 1.502, 0.174)
+scale = Vector3(0.018, 0.011, 0.012)
+material_override = SubResource("Leather")
+mesh = SubResource("Ellipsoid")
+
+[node name="RightEye" type="MeshInstance3D" parent="."]
+position = Vector3(0.057, 1.502, 0.174)
+scale = Vector3(0.018, 0.011, 0.012)
+material_override = SubResource("Leather")
+mesh = SubResource("Ellipsoid")
+
+[node name="LeftSleeve" type="MeshInstance3D" parent="."]
+position = Vector3(-0.242, 0.985, 0.04)
+rotation = Vector3(-0.36, 0, -0.14)
+scale = Vector3(0.083, 0.224, 0.083)
+material_override = SubResource("Wool")
+mesh = SubResource("Ellipsoid")
+
+[node name="RightSleeve" type="MeshInstance3D" parent="."]
+position = Vector3(0.242, 1.02, 0.09)
+rotation = Vector3(-0.63, 0, 0.26)
+scale = Vector3(0.085, 0.224, 0.083)
+material_override = SubResource("Wool")
+mesh = SubResource("Ellipsoid")
+
+[node name="LeftHand" type="MeshInstance3D" parent="."]
+position = Vector3(-0.272, 0.79, 0.114)
+scale = Vector3(0.044, 0.064, 0.045)
+material_override = SubResource("Skin")
+mesh = SubResource("Ellipsoid")
+
+[node name="RightHand" type="MeshInstance3D" parent="."]
+position = Vector3(0.295, 0.875, 0.221)
+scale = Vector3(0.051, 0.058, 0.054)
+material_override = SubResource("Skin")
+mesh = SubResource("Ellipsoid")
+
+[node name="Cane" type="MeshInstance3D" parent="."]
+position = Vector3(0.34, 0.48, 0.24)
+rotation = Vector3(0.05, 0, 0.093)
+mesh = SubResource("Stick")

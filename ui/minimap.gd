@@ -19,6 +19,7 @@ const MARKER_OUTLINE := Color(0.06, 0.08, 0.10)
 var location: WorldLocation
 var doll_target: Node3D
 var elizabeth_target: Node3D
+var elder_target: Node3D
 var update_left := 0.0
 var camera_yaw := 0.0
 var world_to_map := Transform2D.IDENTITY
@@ -42,6 +43,16 @@ func set_doll_marker(target: Node3D) -> void:
 func set_elizabeth_marker(target: Node3D) -> void:
 	elizabeth_target = target
 	queue_redraw()
+
+
+func set_elder_marker(target: Node3D) -> void:
+	elder_target = target
+	queue_redraw()
+
+
+func refresh_houses(ring_available: bool) -> void:
+	terrain.ring_available = ring_available
+	terrain.queue_redraw()
 
 
 func _process(delta: float) -> void:
@@ -75,17 +86,21 @@ func _draw() -> void:
 	for opponent in player.opponents:
 		if opponent.is_visible_in_tree() and opponent.health > 0:
 			draw_marker(opponent.global_position, Color(0.97, 0.34, 0.30), marker_area)
-	if is_instance_valid(player.monster) and player.monster.is_visible_in_tree():
-		if player.monster.health > 0:
-			draw_marker(player.monster.global_position, Color(0.97, 0.34, 0.30), marker_area)
-		elif player.monster.can_be_looted():
-			draw_marker(player.monster.loot_position(), Color(1.0, 0.79, 0.37), marker_area)
+	for monster in player.monsters:
+		if not is_instance_valid(monster) or not monster.is_visible_in_tree():
+			continue
+		if monster.health > 0:
+			draw_marker(monster.global_position, Color(0.97, 0.34, 0.30), marker_area)
+		elif monster.can_be_looted():
+			draw_marker(monster.loot_position(), Color(1.0, 0.79, 0.37), marker_area)
 	if is_instance_valid(location) and location.trail_exit != doll_target:
 		draw_direction_marker(location.trail_exit.global_position, marker_area, Color(0.58, 0.90, 0.73), 5.0)
 	if is_instance_valid(doll_target):
 		draw_direction_marker(doll_target.global_position, marker_area, Color(1.0, 0.76, 0.29), 6.0)
 	if is_instance_valid(elizabeth_target):
-		draw_elizabeth_marker(elizabeth_target.global_position, marker_area)
+		draw_quest_marker(elizabeth_target.global_position, marker_area)
+	if is_instance_valid(elder_target):
+		draw_quest_marker(elder_target.global_position, marker_area)
 	draw_player()
 
 
@@ -119,7 +134,7 @@ func direction_marker_position(world_position: Vector3, area: Rect2) -> Vector2:
 	return center + offset / maxf(distance, 1.0)
 
 
-func draw_elizabeth_marker(world_position: Vector3, area: Rect2) -> void:
+func draw_quest_marker(world_position: Vector3, area: Rect2) -> void:
 	var point := direction_marker_position(world_position, area.grow(-3.0))
 	var font := get_theme_default_font()
 	var baseline := point + Vector2(-5.0, 6.0)

@@ -1,6 +1,6 @@
 extends Button
 
-enum Item { EMPTY, HEALTH_POTION, GOLD }
+enum Item { EMPTY, HEALTH_POTION, GOLD, RING, RING_WITHOUT_STONE, GEM }
 
 var item := Item.EMPTY
 var quantity := 0
@@ -16,6 +16,12 @@ func set_stack(kind: Item, count: int, can_use: bool = false) -> void:
 			tooltip_text = "Зелье здоровья · ЛКМ — выпить" if can_use else "Зелье здоровья · здоровье полное"
 		Item.GOLD:
 			tooltip_text = "Золото"
+		Item.RING:
+			tooltip_text = "Кольцо старика · ЛКМ — осмотреть"
+		Item.RING_WITHOUT_STONE:
+			tooltip_text = "Кольцо без камня · ЛКМ — осмотреть"
+		Item.GEM:
+			tooltip_text = "Драгоценный камень"
 		_:
 			tooltip_text = ""
 	queue_redraw()
@@ -29,6 +35,12 @@ func _draw() -> void:
 		Item.GOLD:
 			draw_coin(center + Vector2(8, -4))
 			draw_coin(center + Vector2(-5, 1))
+		Item.RING:
+			draw_ring(center, true)
+		Item.RING_WITHOUT_STONE:
+			draw_ring(center, false)
+		Item.GEM:
+			draw_gem(center + Vector2(0, 9))
 		_:
 			return
 	var font := get_theme_default_font()
@@ -54,3 +66,19 @@ func draw_potion(center: Vector2) -> void:
 	draw_circle(center + Vector2(0, 5), 11.0, Color(0.66, 0.16, 0.23), true, -1.0, true)
 	draw_line(center + Vector2(-5, 5), center + Vector2(5, 5), Color(1.0, 0.80, 0.72), 2.0, true)
 	draw_line(center, center + Vector2(0, 10), Color(1.0, 0.80, 0.72), 2.0, true)
+
+
+func draw_ring(center: Vector2, has_stone: bool) -> void:
+	draw_arc(center + Vector2(0, 5), 11.0, 0.0, TAU, 28, Color(0.27, 0.16, 0.06), 6.0, true)
+	draw_arc(center + Vector2(0, 5), 11.0, 0.0, TAU, 28, Color(0.96, 0.68, 0.28), 3.0, true)
+	if has_stone:
+		draw_gem(center)
+	else:
+		draw_arc(center + Vector2(0, -8), 5.0, 0.0, TAU, 16, Color(0.96, 0.68, 0.28), 2.0, true)
+
+
+func draw_gem(center: Vector2) -> void:
+	var stone := PackedVector2Array([center + Vector2(-7, -9), center + Vector2(0, -17), center + Vector2(7, -9), center + Vector2(0, -3)])
+	draw_colored_polygon(stone, Color(0.35, 0.74, 0.69))
+	stone.append(stone[0])
+	draw_polyline(stone, Color(0.98, 0.77, 0.39), 1.5, true)

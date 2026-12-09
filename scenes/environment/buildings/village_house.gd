@@ -21,9 +21,11 @@ enum Interior { COTTAGE, LODGE, STOREHOUSE }
 @export var chest_loot_id: String
 @export var chest_gold := 0
 @export var chest_health_potions := 0
+@export var chest_has_ring := false
 
 var interior: Node3D
 var loot_chest: LootChest
+var visited := false
 var hinge: Node3D
 var door_collision: CollisionShape3D
 var blocking_shapes: Array[CollisionShape3D] = []
@@ -157,6 +159,7 @@ func furnish() -> void:
 			loot_chest.loot_id = chest_loot_id
 			loot_chest.gold = chest_gold
 			loot_chest.health_potions = chest_health_potions
+			loot_chest.has_ring = chest_has_ring
 			chest.add_child(loot_chest)
 		place_furniture("Barrel_Apples", Vector3(-2.1, FLOOR_HEIGHT, -0.4), 0, furniture)
 		place_furniture("Barrel", Vector3(-2.2, FLOOR_HEIGHT, 0.62), 0, furniture)

@@ -77,17 +77,20 @@ text = "Бой с монстром"
 
 [node name="Timing" type="Label" parent="Center/Panel/Margin/Controls"]
 theme_override_font_sizes/font_size = 20
-text = "На ответ после вспышки булавы — 1 секунда."
+text = "Удерживай ПКМ для блока. Монстр ударит после замаха и нанесёт половину урона."
+autowrap_mode = 2
 
 [node name="Block" type="Label" parent="Center/Panel/Margin/Controls"]
 theme_override_colors/font_color = Color(1, 0.46, 0.40, 1)
-theme_override_font_sizes/font_size = 22
-text = "Булава светится красным — ПКМ, блок"
+theme_override_font_sizes/font_size = 20
+text = "Нажми ПКМ во время замаха, чтобы парировать сразу. Серый ! — половина урона. Красный ! — без урона, оглушение на 2,5 секунды."
+autowrap_mode = 2
 
 [node name="Dodge" type="Label" parent="Center/Panel/Margin/Controls"]
 theme_override_colors/font_color = Color(0.46, 0.73, 1, 1)
-theme_override_font_sizes/font_size = 22
-text = "Булава светится синим — Alt, пируэт назад"
+theme_override_font_sizes/font_size = 20
+text = "Alt — пируэт по направлению движения. Три уклонения подряд заставят монстра отскочить."
+autowrap_mode = 2
 
 [node name="OtherControls" type="Label" parent="Center/Panel/Margin/Controls"]
 theme_override_colors/font_color = Color(0.79, 0.81, 0.85, 1)

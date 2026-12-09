@@ -2,7 +2,7 @@ extends Control
 
 const NOTICE_DISTANCE := 3.8
 const SEARCH_DISTANCE := 2.1
-const AIM_RADIUS := 0.12
+const AIM_RADIUS := 0.20
 const EDGE_MARGIN := 33.0
 const OCCLUSION_MASK := 6
 const BACKGROUND := Color(0.06, 0.07, 0.08, 0.92)

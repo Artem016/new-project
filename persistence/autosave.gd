@@ -53,13 +53,16 @@ static func load_checkpoint() -> Dictionary:
 	var health: Variant = file.get_value(SECTION, "health", 0)
 	var camera_yaw: Variant = file.get_value(SECTION, "camera_yaw", INF)
 	var camera_pitch: Variant = file.get_value(SECTION, "camera_pitch", INF)
-	if not position is Vector3 or not position.is_finite() or not health is int or health <= 0:
+	if not position is Vector3 or not position.is_finite():
+		return {}
+	if not (health is int or health is float) or not is_finite(float(health)) or health <= 0:
 		return {}
 	if not camera_yaw is float or not is_finite(camera_yaw) or not camera_pitch is float or not is_finite(camera_pitch):
 		return {}
 	var health_potions: Variant = file.get_value(SECTION, "health_potions", 0)
 	var gold: Variant = file.get_value(SECTION, "gold", 0)
 	var opened_chests: Variant = file.get_value(SECTION, "opened_chests", PackedStringArray())
+	var visited_houses: Variant = file.get_value(SECTION, "visited_houses", PackedStringArray())
 	var monster_position: Variant = file.get_value(SECTION, "monster_position", Vector3.INF)
 	var monster_yaw: Variant = file.get_value(SECTION, "monster_yaw", 0.0)
 	return {
@@ -73,6 +76,12 @@ static func load_checkpoint() -> Dictionary:
 		"health_potions": maxi(health_potions, 0) if health_potions is int else 0,
 		"gold": maxi(gold, 0) if gold is int else 0,
 		"opened_chests": opened_chests if opened_chests is PackedStringArray else PackedStringArray(),
+		"visited_houses": visited_houses if visited_houses is PackedStringArray else PackedStringArray(),
+		"ring_quest_started": file.get_value(SECTION, "ring_quest_started", false) == true,
+		"ring_found": file.get_value(SECTION, "ring_found", false) == true,
+		"ring_returned": file.get_value(SECTION, "ring_returned", false) == true,
+		"ring_stone_removed": file.get_value(SECTION, "ring_stone_removed", false) == true,
+		"elder_monster_defeated": file.get_value(SECTION, "elder_monster_defeated", false) == true,
 		"monster_position": monster_position if monster_position is Vector3 else Vector3.INF,
 		"monster_yaw": monster_yaw if monster_yaw is float and is_finite(monster_yaw) else 0.0,
 		"monster_looted": file.get_value(SECTION, "monster_looted", false) == true,

@@ -3,7 +3,12 @@ extends Node3D
 var loot_id: String
 var gold: int
 var health_potions: int
+var has_ring := false
 var opened := false
+
+
+func has_loot(ring_available: bool) -> bool:
+	return not opened or (has_ring and ring_available)
 
 @onready var animations := get_parent().find_child("AnimationPlayer", true, false) as AnimationPlayer
 

@@ -5,11 +5,14 @@
 [ext_resource type="Resource" path="res://scenes/swamp/marsh_village_terrain.res" id="4_terrain"]
 [ext_resource type="PackedScene" path="res://scenes/environment/buildings/village_house.tscn" id="6_house"]
 [ext_resource type="PackedScene" path="res://characters/villagers/elizabeth.tscn" id="7_elizabeth"]
+[ext_resource type="PackedScene" path="res://characters/villagers/elder.tscn" id="8_elder"]
 
-[node name="MarshVillage" type="Node3D" node_paths=PackedStringArray("dialogue_partner")]
+[node name="MarshVillage" type="Node3D" node_paths=PackedStringArray("dialogue_partner", "elder", "elder_monster_spawn")]
 script = ExtResource("1_script")
 terrain = ExtResource("4_terrain")
 dialogue_partner = NodePath("Houses/LaneHouse/Elizabeth")
+elder = NodePath("Houses/WestFarm/Elder")
+elder_monster_spawn = NodePath("Houses/WestFarm/ElderMonsterSpawn")
 
 [node name="TrailExit" parent="." instance=ExtResource("3_exit")]
 position = Vector3(73, 0, 1.25)
@@ -23,6 +26,13 @@ text = "Сосновый бор"
 position = Vector3(-19, 0, 7.8)
 rotation = Vector3(0, 3.14159, 0)
 interior_type = 0
+
+[node name="Elder" parent="Houses/WestFarm" instance=ExtResource("8_elder")]
+position = Vector3(-1.16, 0.025, 1.0)
+rotation = Vector3(0, 0.70, 0)
+
+[node name="ElderMonsterSpawn" type="Marker3D" parent="Houses/WestFarm"]
+position = Vector3(2.2, 0, 8.5)
 
 [node name="WestCroft" parent="Houses" instance=ExtResource("6_house")]
 position = Vector3(-28, 0, -8)
@@ -44,6 +54,7 @@ rotation = Vector3(0, 3.26159, 0)
 interior_type = 2
 chest_loot_id = "marsh_ferry_house"
 chest_gold = 7
+chest_has_ring = true
 
 [node name="BorderHouse" parent="Houses" instance=ExtResource("6_house")]
 position = Vector3(28.6, 0, -7.2)

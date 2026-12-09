@@ -12,13 +12,15 @@ const HOUSE_CLEARANCE := 5.1
 @export var terrain_material: Material
 @export var terrain: TerrainData
 @export var dialogue_partner: Node3D
+@export var elder: Node3D
+@export var elder_monster_spawn: Marker3D
 @export var doll: Node3D
 @export var forest_monster_spawn: Marker3D
 @onready var trail_exit: Node3D = $TrailExit
 @onready var houses: Node3D = $Houses
 
 var water_outlines: Array[PackedVector2Array] = []
-var house_outlines: Array[PackedVector2Array] = []
+var house_outlines: Dictionary[VillageHouse, PackedVector2Array] = {}
 var house_pads: Array[Vector3] = []
 var house_models: Dictionary[String, PackedScene] = {}
 var house_floors: Dictionary[String, MultiMesh] = {}
@@ -37,7 +39,7 @@ func _ready() -> void:
 		for corner: Vector3 in VillageHouse.FOOTPRINT:
 			var point := house.to_global(corner)
 			outline.append(Vector2(point.x, point.z))
-		house_outlines.append(outline)
+		house_outlines[house] = outline
 
 
 func bake_terrain() -> TerrainData:
@@ -95,11 +97,11 @@ func update_interiors(player_position: Vector3) -> void:
 		house.interior.visible = distance < 18.0 * 18.0
 
 
-func is_inside_house(player_position: Vector3) -> bool:
+func house_at(player_position: Vector3) -> VillageHouse:
 	for house: VillageHouse in houses.get_children():
 		if house.contains_interior(player_position):
-			return true
-	return false
+			return house
+	return null
 
 
 func accessible_spawn(point: Vector3) -> Vector3:

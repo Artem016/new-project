@@ -29,3 +29,6 @@ desktop.ini
 # Local copies of downloaded asset packs
 /assets/source_packs/*
 !/assets/source_packs/.gdignore
+
+# Bestiary models are local inputs for the packaged game.
+/assets/characters/bestiary_dungeon_monsters/

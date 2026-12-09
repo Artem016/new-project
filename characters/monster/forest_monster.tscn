@@ -1,8 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://characters/monster/monster.tscn" id="1_base"]
-[ext_resource type="Script" path="res://characters/monster/forest_monster.gd" id="2_pursuit"]
 
 [node name="ForestMonster" instance=ExtResource("1_base")]
-collision_mask = 4
-script = ExtResource("2_pursuit")
+appearance_path = "res://assets/characters/bestiary_dungeon_monsters/Puglin.glb"
+model_scale = 2.65
+body_height = 2.45
+body_radius = 0.8
+drops_loot = false
