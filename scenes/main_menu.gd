@@ -38,7 +38,7 @@ func _ready() -> void:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
-	if not OS.is_debug_build() or not key.pressed or key.echo:
+	if not key.pressed or key.echo:
 		return
 	if key.physical_keycode == KEY_F9:
 		set_developer_menu_open(not developer_actions.visible)
@@ -79,13 +79,11 @@ func _on_load_button_pressed() -> void:
 
 
 func _on_after_knights_pressed() -> void:
-	if OS.is_debug_build():
-		start_game(AFTER_KNIGHTS, true)
+	start_game(AFTER_KNIGHTS, true)
 
 
 func _on_after_monster_loot_pressed() -> void:
-	if OS.is_debug_build():
-		start_game(AFTER_MONSTER_LOOT, true)
+	start_game(AFTER_MONSTER_LOOT, true)
 
 
 func _on_developer_back_pressed() -> void:

@@ -6,7 +6,7 @@ signal stone_removed
 const ROTATION_SPEED := 0.012
 const GEM_FACING_LIMIT := 0.72
 
-@onready var preview: SubViewportContainer = %Preview
+@onready var preview: Control = %Preview
 @onready var ring: Node3D = %Ring
 @onready var gem: MeshInstance3D = %Gem
 @onready var camera: Camera3D = %Camera
@@ -14,6 +14,11 @@ const GEM_FACING_LIMIT := 0.72
 @onready var confirmation: Control = %Confirmation
 @onready var cancel_button: Button = %CancelRemoval
 @onready var back_button: Button = %Back
+
+
+func _ready() -> void:
+	# The exported scene instance can lose its root anchors.
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
 func open(has_stone: bool) -> void:
@@ -40,7 +45,9 @@ func _input(event: InputEvent) -> void:
 
 
 func rotate_preview(event: InputEvent) -> void:
-	if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+	if confirmation.visible:
+		return
+	if event is InputEventMouseMotion and (event.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
 		rotate_ring(event.relative)
 		preview.accept_event()
 	elif event.is_action_pressed(&"ui_left"):

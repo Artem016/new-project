@@ -34,6 +34,8 @@ radial_segments = 6
 rings = 2
 
 [sub_resource type="Environment" id="PreviewEnvironment"]
+background_mode = 1
+background_color = Color(0.045, 0.052, 0.061, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.76, 0.82, 0.87, 1)
 ambient_light_energy = 0.72
@@ -68,52 +70,56 @@ grow_vertical = 2
 color = Color(0.045, 0.052, 0.061, 1)
 script = ExtResource("1_script")
 
-[node name="Preview" type="SubViewportContainer" parent="."]
+[node name="Preview" type="Control" parent="."]
 unique_name_in_owner = true
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_top = 61.0
 offset_bottom = -68.0
-stretch = true
 focus_mode = 2
 
-[node name="Viewport" type="SubViewport" parent="Preview"]
-own_world_3d = true
-transparent_bg = true
-render_target_update_mode = 2
-msaa_3d = 2
+[node name="Render" type="SubViewportContainer" parent="Preview"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+focus_mode = 0
+stretch = true
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="Preview/Viewport"]
+[node name="Viewport" type="SubViewport" parent="Preview/Render"]
+own_world_3d = true
+gui_disable_input = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Preview/Render/Viewport"]
 environment = SubResource("PreviewEnvironment")
 
-[node name="Camera" type="Camera3D" parent="Preview/Viewport"]
+[node name="Camera" type="Camera3D" parent="Preview/Render/Viewport"]
 unique_name_in_owner = true
 position = Vector3(0, 0.0, 3.65)
 current = true
 fov = 39.0
 
-[node name="KeyLight" type="DirectionalLight3D" parent="Preview/Viewport"]
+[node name="KeyLight" type="DirectionalLight3D" parent="Preview/Render/Viewport"]
 rotation = Vector3(-0.49, -0.51, 0)
 light_color = Color(1.0, 0.86, 0.65, 1)
 light_energy = 2.45
 
-[node name="FillLight" type="DirectionalLight3D" parent="Preview/Viewport"]
+[node name="FillLight" type="DirectionalLight3D" parent="Preview/Render/Viewport"]
 rotation = Vector3(0.30, 0.85, 0)
 light_color = Color(0.52, 0.75, 1.0, 1)
 light_energy = 1.04
 
-[node name="Ring" type="Node3D" parent="Preview/Viewport"]
+[node name="Ring" type="Node3D" parent="Preview/Render/Viewport"]
 unique_name_in_owner = true
 
-[node name="Band" type="MeshInstance3D" parent="Preview/Viewport/Ring"]
+[node name="Band" type="MeshInstance3D" parent="Preview/Render/Viewport/Ring"]
 mesh = SubResource("Band")
 
-[node name="Setting" type="MeshInstance3D" parent="Preview/Viewport/Ring"]
+[node name="Setting" type="MeshInstance3D" parent="Preview/Render/Viewport/Ring"]
 position = Vector3(0, 0, 0.70)
 rotation = Vector3(1.570796, 0, 0)
 mesh = SubResource("Setting")
 
-[node name="Gem" type="MeshInstance3D" parent="Preview/Viewport/Ring"]
+[node name="Gem" type="MeshInstance3D" parent="Preview/Render/Viewport/Ring"]
 unique_name_in_owner = true
 position = Vector3(0, 0, 0.81)
 rotation = Vector3(1.570796, 0, 0)
