@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://characters/villagers/radomir.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/characters/fantasy_outfits/Male_Ranger.gltf" id="2_ranger"]
+
+[sub_resource type="CapsuleShape3D" id="Shape_body"]
+radius = 0.26
+height = 1.75
+
+[node name="Radomir" type="StaticBody3D"]
+collision_mask = 0
+script = ExtResource("1_script")
+
+[node name="Ranger" parent="." instance=ExtResource("2_ranger")]
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.875, 0)
+shape = SubResource("Shape_body")
+
+[node name="Focus" type="Marker3D" parent="."]
+position = Vector3(0, 1.61, 0.10)
+
+[node name="Nameplate" type="Label3D" parent="."]
+position = Vector3(0, 2.03, 0)
+billboard = 1
+modulate = Color(1, 0.84, 0.56, 1)
+text = "Радомир"
+font_size = 38
+pixel_size = 0.0039

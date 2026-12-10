@@ -134,6 +134,15 @@ visible = false
 position = Vector3(0.65, 0, 0.85)
 rotation = Vector3(0, -1.57, 0)
 
+[node name="ManorNotice" type="Label3D" parent="VillageStory/NoticeBoard"]
+visible = false
+position = Vector3(0, 1.82, 0.19)
+billboard = 1
+modulate = Color(1, 0.9, 0.68, 1)
+text = "Старое поместье"
+font_size = 34
+pixel_size = 0.0039
+
 [node name="Ambush" type="Node3D" parent="VillageStory"]
 
 [node name="Center" type="Marker3D" parent="VillageStory/Ambush"]
@@ -219,6 +228,16 @@ mouse_filter = 2
 theme = ExtResource("10_health")
 theme_override_styles/fill = SubResource("Style_monster_health")
 show_percentage = false
+
+[node name="SealStatus" type="Label" parent="HUD"]
+visible = false
+offset_left = 20.0
+offset_top = 66.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.76, 0.88, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.08, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 22
 
 [node name="Minimap" type="Control" parent="HUD" node_paths=PackedStringArray("player", "ground", "grandmother", "notice_board")]
 anchors_preset = 1
@@ -356,6 +375,20 @@ theme_override_font_sizes/font_size = 44
 text = "Игра окончена"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="ManorReturn" type="Button" parent="HUD/GameOver"]
+process_mode = 3
+visible = false
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -137.0
+offset_top = 48.0
+offset_right = 137.0
+offset_bottom = 100.0
+theme_override_font_sizes/font_size = 21
+text = "В главное меню"
 
 [node name="LocationLoading" parent="HUD" instance=ExtResource("12_loading")]
 

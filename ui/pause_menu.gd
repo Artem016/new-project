@@ -1,6 +1,7 @@
 extends ColorRect
 
 signal resume_requested
+signal return_to_menu_requested
 signal graphics_changed
 
 const SETTINGS_PATH := "user://graphics.cfg"
@@ -11,6 +12,7 @@ const SECTION := "graphics"
 @onready var graphics: VBoxContainer = %Graphics
 @onready var resume_button: Button = %Resume
 @onready var settings_button: Button = %Settings
+@onready var return_to_menu_button: Button = %ReturnToMenu
 @onready var shadows_toggle: CheckButton = %Shadows
 @onready var lights_toggle: CheckButton = %Lights
 @onready var save_error: Label = %SaveError
@@ -41,7 +43,8 @@ func _input(event: InputEvent) -> void:
 		_on_resume_pressed()
 
 
-func open() -> void:
+func open(allow_return_to_menu: bool = false) -> void:
+	return_to_menu_button.visible = allow_return_to_menu
 	show()
 	show_settings(false)
 	resume_button.grab_focus()
@@ -55,6 +58,10 @@ func show_settings(active: bool) -> void:
 
 func _on_resume_pressed() -> void:
 	resume_requested.emit()
+
+
+func _on_return_to_menu_pressed() -> void:
+	return_to_menu_requested.emit()
 
 
 func _on_settings_pressed() -> void:

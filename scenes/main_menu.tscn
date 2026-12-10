@@ -142,21 +142,26 @@ theme_override_styles/pressed = SubResource("Style_start_pressed")
 theme_override_styles/focus = SubResource("Style_start_focus")
 text = "Новая игра"
 
-[node name="DeveloperActions" type="VBoxContainer" parent="HUD"]
+[node name="DeveloperActions" type="ScrollContainer" parent="HUD"]
 visible = false
 anchor_left = 0.5
-anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -228.0
-offset_top = -255.0
+offset_top = 20.0
 offset_right = 228.0
-offset_bottom = -45.0
+offset_bottom = -38.0
 grow_horizontal = 2
-grow_vertical = 0
-theme_override_constants/separation = 12
+follow_focus = true
+horizontal_scroll_mode = 0
 
-[node name="Title" type="Label" parent="HUD/DeveloperActions"]
+[node name="Buttons" type="VBoxContainer" parent="HUD/DeveloperActions"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 8
+theme_override_constants/separation = 9
+
+[node name="Title" type="Label" parent="HUD/DeveloperActions/Buttons"]
 theme_override_colors/font_color = Color(0.98, 0.92, 0.80, 1)
 theme_override_colors/font_outline_color = Color(0.047, 0.063, 0.08, 1)
 theme_override_constants/outline_size = 6
@@ -164,8 +169,8 @@ theme_override_font_sizes/font_size = 23
 text = "Точки для тестирования"
 horizontal_alignment = 1
 
-[node name="AfterKnights" type="Button" parent="HUD/DeveloperActions"]
-custom_minimum_size = Vector2(0, 54)
+[node name="AfterKnights" type="Button" parent="HUD/DeveloperActions/Buttons"]
+custom_minimum_size = Vector2(0, 46)
 mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(0.98, 0.92, 0.80, 1)
 theme_override_font_sizes/font_size = 24
@@ -175,8 +180,8 @@ theme_override_styles/pressed = SubResource("Style_start_pressed")
 theme_override_styles/focus = SubResource("Style_start_focus")
 text = "После победы над рыцарями"
 
-[node name="AfterMonsterLoot" type="Button" parent="HUD/DeveloperActions"]
-custom_minimum_size = Vector2(0, 54)
+[node name="AfterMonsterLoot" type="Button" parent="HUD/DeveloperActions/Buttons"]
+custom_minimum_size = Vector2(0, 46)
 mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(0.98, 0.92, 0.80, 1)
 theme_override_font_sizes/font_size = 24
@@ -186,7 +191,74 @@ theme_override_styles/pressed = SubResource("Style_start_pressed")
 theme_override_styles/focus = SubResource("Style_start_focus")
 text = "После подбора зелья с монстра"
 
-[node name="Back" type="Button" parent="HUD/DeveloperActions"]
+[node name="ManorStart" type="Button" parent="HUD/DeveloperActions/Buttons"]
+custom_minimum_size = Vector2(0, 46)
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.98, 0.92, 0.80, 1)
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("Style_start")
+theme_override_styles/hover = SubResource("Style_start_hover")
+theme_override_styles/pressed = SubResource("Style_start_pressed")
+theme_override_styles/focus = SubResource("Style_start_focus")
+text = "Поместье — начало"
+
+[node name="ManorInvestigation" type="Button" parent="HUD/DeveloperActions/Buttons"]
+custom_minimum_size = Vector2(0, 46)
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.98, 0.92, 0.80, 1)
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("Style_start")
+theme_override_styles/hover = SubResource("Style_start_hover")
+theme_override_styles/pressed = SubResource("Style_start_pressed")
+theme_override_styles/focus = SubResource("Style_start_focus")
+text = "Поместье — расследование"
+
+[node name="ManorBeforeNight" type="Button" parent="HUD/DeveloperActions/Buttons"]
+custom_minimum_size = Vector2(0, 46)
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.98, 0.92, 0.80, 1)
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("Style_start")
+theme_override_styles/hover = SubResource("Style_start_hover")
+theme_override_styles/pressed = SubResource("Style_start_pressed")
+theme_override_styles/focus = SubResource("Style_start_focus")
+text = "Поместье — перед ночью"
+
+[node name="ManorReportRescued" type="Button" parent="HUD/DeveloperActions/Buttons"]
+custom_minimum_size = Vector2(0, 46)
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.98, 0.92, 0.80, 1)
+theme_override_font_sizes/font_size = 21
+theme_override_styles/normal = SubResource("Style_start")
+theme_override_styles/hover = SubResource("Style_start_hover")
+theme_override_styles/pressed = SubResource("Style_start_pressed")
+theme_override_styles/focus = SubResource("Style_start_focus")
+text = "Поместье — отчёт (спасение)"
+
+[node name="ManorReportDefeated" type="Button" parent="HUD/DeveloperActions/Buttons"]
+custom_minimum_size = Vector2(0, 46)
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.98, 0.92, 0.80, 1)
+theme_override_font_sizes/font_size = 21
+theme_override_styles/normal = SubResource("Style_start")
+theme_override_styles/hover = SubResource("Style_start_hover")
+theme_override_styles/pressed = SubResource("Style_start_pressed")
+theme_override_styles/focus = SubResource("Style_start_focus")
+text = "Поместье — отчёт (обычная победа)"
+
+[node name="ContinueManorTest" type="Button" parent="HUD/DeveloperActions/Buttons"]
+visible = false
+custom_minimum_size = Vector2(0, 46)
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.98, 0.92, 0.80, 1)
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("Style_start")
+theme_override_styles/hover = SubResource("Style_start_hover")
+theme_override_styles/pressed = SubResource("Style_start_pressed")
+theme_override_styles/focus = SubResource("Style_start_focus")
+text = "Поместье — продолжить тест"
+
+[node name="Back" type="Button" parent="HUD/DeveloperActions/Buttons"]
 custom_minimum_size = Vector2(0, 42)
 mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(0.98, 0.92, 0.80, 1)
@@ -199,6 +271,12 @@ text = "Назад"
 
 [connection signal="pressed" from="HUD/Actions/LoadButton" to="." method="_on_load_button_pressed"]
 [connection signal="pressed" from="HUD/Actions/StartButton" to="." method="_on_start_button_pressed"]
-[connection signal="pressed" from="HUD/DeveloperActions/AfterKnights" to="." method="_on_after_knights_pressed"]
-[connection signal="pressed" from="HUD/DeveloperActions/AfterMonsterLoot" to="." method="_on_after_monster_loot_pressed"]
-[connection signal="pressed" from="HUD/DeveloperActions/Back" to="." method="_on_developer_back_pressed"]
+[connection signal="pressed" from="HUD/DeveloperActions/Buttons/AfterKnights" to="." method="_on_after_knights_pressed"]
+[connection signal="pressed" from="HUD/DeveloperActions/Buttons/AfterMonsterLoot" to="." method="_on_after_monster_loot_pressed"]
+[connection signal="pressed" from="HUD/DeveloperActions/Buttons/ManorStart" to="." method="_on_manor_start_pressed"]
+[connection signal="pressed" from="HUD/DeveloperActions/Buttons/ManorInvestigation" to="." method="_on_manor_investigation_pressed"]
+[connection signal="pressed" from="HUD/DeveloperActions/Buttons/ManorBeforeNight" to="." method="_on_manor_before_night_pressed"]
+[connection signal="pressed" from="HUD/DeveloperActions/Buttons/ManorReportRescued" to="." method="_on_manor_report_rescued_pressed"]
+[connection signal="pressed" from="HUD/DeveloperActions/Buttons/ManorReportDefeated" to="." method="_on_manor_report_defeated_pressed"]
+[connection signal="pressed" from="HUD/DeveloperActions/Buttons/ContinueManorTest" to="." method="_on_continue_manor_test_pressed"]
+[connection signal="pressed" from="HUD/DeveloperActions/Buttons/Back" to="." method="_on_developer_back_pressed"]

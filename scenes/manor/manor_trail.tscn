@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/manor/manor_trail.gd" id="1_trail"]
+[ext_resource type="ArrayMesh" path="res://assets/environment/ultimate_modular_ruins/Wall_ArchGothic.obj" id="2_arch"]
+[ext_resource type="ArrayMesh" path="res://assets/environment/ultimate_modular_ruins/Doors_GothicArch.obj" id="3_gate"]
+[ext_resource type="ArrayMesh" path="res://assets/environment/ultimate_modular_ruins/Wall_Broken.obj" id="4_wall"]
+
+[sub_resource type="BoxShape3D" id="ClosedGate"]
+size = Vector3(2.42, 3.18, 0.4)
+
+[sub_resource type="BoxShape3D" id="ArchSide"]
+size = Vector3(0.82, 3.2, 0.49)
+
+[sub_resource type="BoxShape3D" id="WallSide"]
+size = Vector3(1.98, 1.45, 0.49)
+
+[node name="ManorTrail" type="Node3D"]
+script = ExtResource("1_trail")
+
+[node name="Arch" type="MeshInstance3D" parent="."]
+mesh = ExtResource("2_arch")
+
+[node name="LeftWall" type="MeshInstance3D" parent="."]
+position = Vector3(-2.95, 0, 0)
+mesh = ExtResource("4_wall")
+
+[node name="RightWall" type="MeshInstance3D" parent="."]
+position = Vector3(2.95, 0, 0)
+mesh = ExtResource("4_wall")
+
+[node name="Stonework" type="StaticBody3D" parent="."]
+collision_layer = 4
+collision_mask = 0
+
+[node name="LeftColumn" type="CollisionShape3D" parent="Stonework"]
+position = Vector3(-1.61, 1.60, 0)
+shape = SubResource("ArchSide")
+
+[node name="RightColumn" type="CollisionShape3D" parent="Stonework"]
+position = Vector3(1.61, 1.60, 0)
+shape = SubResource("ArchSide")
+
+[node name="LeftWall" type="CollisionShape3D" parent="Stonework"]
+position = Vector3(-2.95, 0.61, 0)
+shape = SubResource("WallSide")
+
+[node name="RightWall" type="CollisionShape3D" parent="Stonework"]
+position = Vector3(2.95, 0.61, 0)
+shape = SubResource("WallSide")
+
+[node name="Gate" type="StaticBody3D" parent="."]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Door" type="MeshInstance3D" parent="Gate"]
+mesh = ExtResource("3_gate")
+
+[node name="Blocker" type="CollisionShape3D" parent="Gate"]
+position = Vector3(0, 1.59, 0)
+shape = SubResource("ClosedGate")
+
+[node name="Approach" type="Marker3D" parent="."]
+position = Vector3(0, 1.45, 0.53)
+
+[node name="Destination" type="Label3D" parent="."]
+position = Vector3(0, 3.56, 0.25)
+billboard = 1
+modulate = Color(0.92, 0.84, 0.60, 1)
+font_size = 45
+pixel_size = 0.0042
+text = "Старое поместье"

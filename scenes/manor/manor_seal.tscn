@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/manor/manor_seal.gd" id="1_seal"]
+[ext_resource type="PackedScene" path="res://assets/environment/stylized_nature_megakit/gltf/RockPath_Round_Wide.gltf" id="2_stone"]
+
+[sub_resource type="TorusMesh" id="Aura"]
+inner_radius = 0.51
+outer_radius = 0.58
+rings = 24
+ring_segments = 8
+
+[sub_resource type="StandardMaterial3D" id="Glow"]
+resource_local_to_scene = true
+shading_mode = 0
+emission_enabled = true
+emission_energy_multiplier = 1.4
+
+[node name="ManorSeal" type="Marker3D"]
+script = ExtResource("1_seal")
+
+[node name="Stone" parent="." instance=ExtResource("2_stone")]
+scale = Vector3(0.53, 0.75, 0.53)
+
+[node name="Aura" type="MeshInstance3D" parent="."]
+visible = false
+position = Vector3(0, 0.09, 0)
+mesh = SubResource("Aura")
+material_override = SubResource("Glow")
+cast_shadow = 0
+
+[node name="Rune" type="Label3D" parent="."]
+visible = false
+position = Vector3(0, 0.56, 0)
+billboard = 1
+font_size = 68
+outline_size = 13
+pixel_size = 0.0040

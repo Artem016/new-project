@@ -110,9 +110,13 @@ func confirm() -> void:
 		var choice: Dictionary = choices[selected]
 		if choice.has("remember"):
 			asked_questions[choice.remember] = true
-		show_line(choice.next)
+		var next: StringName = choice.get("next", &"")
+		if not next.is_empty():
+			show_line(next)
 		if choice.has("action"):
 			action_requested.emit(choice.action)
+		if next.is_empty():
+			close(false)
 
 
 func close(completed: bool) -> void:

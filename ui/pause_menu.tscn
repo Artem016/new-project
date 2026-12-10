@@ -63,6 +63,13 @@ custom_minimum_size = Vector2(0, 44)
 theme_override_font_sizes/font_size = 20
 text = "Настройки"
 
+[node name="ReturnToMenu" type="Button" parent="Center/Panel/Margin/Contents/Actions"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 44)
+theme_override_font_sizes/font_size = 20
+text = "В главное меню"
+
 [node name="Graphics" type="VBoxContainer" parent="Center/Panel/Margin/Contents"]
 unique_name_in_owner = true
 visible = false
@@ -95,6 +102,7 @@ text = "Назад · Esc"
 
 [connection signal="pressed" from="Center/Panel/Margin/Contents/Actions/Resume" to="." method="_on_resume_pressed"]
 [connection signal="pressed" from="Center/Panel/Margin/Contents/Actions/Settings" to="." method="_on_settings_pressed"]
+[connection signal="pressed" from="Center/Panel/Margin/Contents/Actions/ReturnToMenu" to="." method="_on_return_to_menu_pressed"]
 [connection signal="toggled" from="Center/Panel/Margin/Contents/Graphics/Shadows" to="." method="_on_graphics_toggled"]
 [connection signal="toggled" from="Center/Panel/Margin/Contents/Graphics/Lights" to="." method="_on_graphics_toggled"]
 [connection signal="pressed" from="Center/Panel/Margin/Contents/Graphics/Back" to="." method="_on_back_pressed"]

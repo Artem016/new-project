@@ -1,16 +1,17 @@
 extends RefCounted
 
 const SAVE_PATH := "user://autosave.cfg"
+const MANOR_TEST_SAVE_PATH := "user://manor_test_checkpoint.cfg"
 const VERSION := 1
 const SECTION := "victory"
 
 
-static func save_checkpoint(checkpoint: Dictionary) -> Error:
+static func save_checkpoint(checkpoint: Dictionary, save_path: String = SAVE_PATH) -> Error:
 	var file := ConfigFile.new()
 	file.set_value(SECTION, "version", VERSION)
 	for key: String in checkpoint:
 		file.set_value(SECTION, key, checkpoint[key])
-	return write_checkpoint(file)
+	return write_checkpoint(file, save_path)
 
 
 static func save_doll_progress(forest_monster_defeated: bool, doll_returned: bool) -> Error:
@@ -31,8 +32,8 @@ static func save_doll_progress(forest_monster_defeated: bool, doll_returned: boo
 	return write_checkpoint(file)
 
 
-static func write_checkpoint(file: ConfigFile) -> Error:
-	var path := ProjectSettings.globalize_path(SAVE_PATH)
+static func write_checkpoint(file: ConfigFile, save_path: String = SAVE_PATH) -> Error:
+	var path := ProjectSettings.globalize_path(save_path)
 	var temporary_path := "%s.%d.tmp" % [path, OS.get_process_id()]
 	var result := file.save(temporary_path)
 	if result != OK:
@@ -44,9 +45,9 @@ static func write_checkpoint(file: ConfigFile) -> Error:
 	return result
 
 
-static func load_checkpoint() -> Dictionary:
+static func load_checkpoint(save_path: String = SAVE_PATH) -> Dictionary:
 	var file := ConfigFile.new()
-	if file.load(SAVE_PATH) != OK or file.get_value(SECTION, "version", 0) != VERSION:
+	if file.load(save_path) != OK or file.get_value(SECTION, "version", 0) != VERSION:
 		return {}
 
 	var position: Variant = file.get_value(SECTION, "position", Vector3.INF)
@@ -85,6 +86,7 @@ static func load_checkpoint() -> Dictionary:
 		"monster_position": monster_position if monster_position is Vector3 else Vector3.INF,
 		"monster_yaw": monster_yaw if monster_yaw is float and is_finite(monster_yaw) else 0.0,
 		"monster_looted": file.get_value(SECTION, "monster_looted", false) == true,
+		"manor_quest": file.get_value(SECTION, "manor_quest", {}),
 		"doll_marker": file.get_value(SECTION, "doll_marker", false) == true,
 		"doll_collected": file.get_value(SECTION, "doll_collected", false) == true,
 		"doll_returned": file.get_value(SECTION, "doll_returned", false) == true,

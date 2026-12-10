@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://characters/villagers/radomir.tscn" id="1_base"]
+
+[node name="Saveliy" instance=ExtResource("1_base")]
+clothing_tint = Color(0.98, 0.63, 0.55, 1)
+
+[node name="Nameplate" parent="." index="4"]
+text = "Савелий"

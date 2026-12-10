@@ -20,6 +20,7 @@ var location: WorldLocation
 var doll_target: Node3D
 var elizabeth_target: Node3D
 var elder_target: Node3D
+var manor_targets: Array[Node3D] = []
 var update_left := 0.0
 var camera_yaw := 0.0
 var world_to_map := Transform2D.IDENTITY
@@ -47,6 +48,11 @@ func set_elizabeth_marker(target: Node3D) -> void:
 
 func set_elder_marker(target: Node3D) -> void:
 	elder_target = target
+	queue_redraw()
+
+
+func set_manor_markers(targets: Array[Node3D]) -> void:
+	manor_targets = targets
 	queue_redraw()
 
 
@@ -93,8 +99,11 @@ func _draw() -> void:
 			draw_marker(monster.global_position, Color(0.97, 0.34, 0.30), marker_area)
 		elif monster.can_be_looted():
 			draw_marker(monster.loot_position(), Color(1.0, 0.79, 0.37), marker_area)
-	if is_instance_valid(location) and location.trail_exit != doll_target:
+	if is_instance_valid(location) and location.trail_exit != doll_target and location.trail_exit not in manor_targets:
 		draw_direction_marker(location.trail_exit.global_position, marker_area, Color(0.58, 0.90, 0.73), 5.0)
+	for target in manor_targets:
+		if is_instance_valid(target) and target != doll_target:
+			draw_direction_marker(target.global_position, marker_area, Color(0.82, 0.72, 1.0), 6.0)
 	if is_instance_valid(doll_target):
 		draw_direction_marker(doll_target.global_position, marker_area, Color(1.0, 0.76, 0.29), 6.0)
 	if is_instance_valid(elizabeth_target):

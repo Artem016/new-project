@@ -1,0 +1,566 @@
+{
+  "schema_version": 1,
+  "quest_id": "manor_curse",
+  "locale": "ru-RU",
+  "notes": [
+    "Original dialogue for NewProject. Conditions are descriptive predicates; adapt to existing dialogue system, never eval.",
+    "null next closes dialogue; execute effect only on explicit selection; close without selection has no effect.",
+    "Show optional question branches using existing Разузнать wheel; mark asked questions by existing UI.",
+    "Reading a clue can register on open instead of close if required by existing UI, but must be idempotent and documented.",
+    "If reward cannot fit or save fails, route to reward_no_space or reward_save_error, keep state."
+  ],
+  "entries": {
+    "board": [
+      {
+        "when": "stage == available",
+        "node": "board"
+      }
+    ],
+    "manor_steward": [
+      {
+        "when": "outcome == bribed",
+        "node": "steward_bribed"
+      },
+      {
+        "when": "outcome == rescued",
+        "node": "steward_rescued"
+      },
+      {
+        "when": "outcome == defeated",
+        "node": "steward_defeated"
+      },
+      {
+        "when": "stage == available",
+        "node": "steward_intro"
+      },
+      {
+        "when": "stage in accepted,authorized,investigating,offer_pending,ready,encounter_ready",
+        "node": "steward_active"
+      }
+    ],
+    "manor_lord": [
+      {
+        "when": "outcome == bribed",
+        "node": "lord_bribed"
+      },
+      {
+        "when": "stage == completed AND outcome == rescued",
+        "node": "lord_complete_rescued"
+      },
+      {
+        "when": "stage == completed AND outcome == defeated",
+        "node": "lord_complete_defeated"
+      },
+      {
+        "when": "stage == report AND outcome == rescued AND heir_spoken == false",
+        "node": "lord_need_heir"
+      },
+      {
+        "when": "stage == report AND outcome == rescued AND heir_spoken == true",
+        "node": "lord_rescued"
+      },
+      {
+        "when": "stage == report AND outcome == defeated",
+        "node": "lord_defeated"
+      },
+      {
+        "when": "stage == accepted",
+        "node": "lord_intro"
+      },
+      {
+        "when": "stage in authorized,investigating,offer_pending,ready,encounter_ready",
+        "node": "lord_active"
+      }
+    ],
+    "manor_rival": [
+      {
+        "when": "offer == accepted",
+        "node": "rival_after"
+      },
+      {
+        "when": "offer == rejected",
+        "node": "rival_refused"
+      },
+      {
+        "when": "stage == offer_pending",
+        "node": "rival_intro"
+      }
+    ],
+    "manor_heir": [
+      {
+        "when": "outcome == rescued AND heir_spoken == false",
+        "node": "heir_intro"
+      },
+      {
+        "when": "outcome == rescued AND heir_spoken == true",
+        "node": "heir_repeat"
+      }
+    ],
+    "diary": [
+      {
+        "when": "stage in investigating,offer_pending,ready",
+        "node": "diary"
+      }
+    ],
+    "inscription": [
+      {
+        "when": "stage in investigating,offer_pending,ready",
+        "node": "inscription"
+      }
+    ],
+    "chapel": [
+      {
+        "when": "stage in ready,encounter_ready AND outcome == none AND encounter_active == false",
+        "node": "chapel_entry"
+      }
+    ]
+  },
+  "effects": {
+    "accept_quest": "available -> accepted; save and update marker",
+    "authorize": "accepted -> authorized; open forest path; save",
+    "read_diary": "add diary once; when both clues present and stage is investigating -> offer_pending; save",
+    "read_inscription": "add inscription once; when both clues present and stage is investigating -> offer_pending; save",
+    "accept_bribe": "only offer_pending; atomic grant 8 gold + outcome bribed + offer accepted + completed + reward_claimed; if failure retain stage and route to error node",
+    "reject_bribe": "only offer_pending -> ready, offer rejected; save",
+    "start_encounter": "ready or encounter_ready, no outcome, not active; persist checkpoint, start encounter; do not start if save fails",
+    "speak_heir": "report and rescued; heir_spoken=true; save",
+    "claim_rescue_reward": "report and rescued and heir_spoken; atomic 15 gold + 1 potion + reward_claimed + completed; failure route to error node",
+    "claim_defeat_reward": "report and defeated; atomic 5 gold + reward_claimed + completed; failure route to error node"
+  },
+  "nodes": {
+    "board": {
+      "speaker": "narration",
+      "text": "У старого поместья снова слышали колокол. Управляющий Горан просит найти человека, способного разобраться в происходящем.",
+      "options": [
+        {
+          "label": "Закрыть",
+          "next": null
+        }
+      ]
+    },
+    "steward_intro": {
+      "speaker": "manor_steward",
+      "text": "Ты уже помог деревне. Есть ещё одно дело, но здесь одного меча мало.",
+      "options": [
+        {
+          "label": "Что случилось?",
+          "next": "steward_case"
+        },
+        {
+          "label": "Что за поместье?",
+          "next": "steward_place"
+        },
+        {
+          "label": "Возьмусь.",
+          "next": "steward_accept"
+        },
+        {
+          "label": "Пока нет.",
+          "next": null
+        }
+      ]
+    },
+    "steward_case": {
+      "speaker": "manor_steward",
+      "text": "Люди обходят старую усадьбу стороной. Хозяин запрещает охотникам туда идти. Сначала поговори с ним.",
+      "options": [
+        {
+          "label": "Назад",
+          "next": "steward_intro"
+        }
+      ]
+    },
+    "steward_place": {
+      "speaker": "manor_steward",
+      "text": "За Сосновым бором есть старая тропа. Радомир знает, куда она ведёт.",
+      "options": [
+        {
+          "label": "Назад",
+          "next": "steward_intro"
+        }
+      ]
+    },
+    "steward_accept": {
+      "speaker": "manor_steward",
+      "text": "Найди Радомира. Он остановился в деревне. Скажи, что я тебя прислал.",
+      "options": [
+        {
+          "label": "Пойду.",
+          "next": null,
+          "effect": "accept_quest"
+        }
+      ]
+    },
+    "steward_active": {
+      "speaker": "manor_steward",
+      "text": "Радомир расскажет больше. Не торопись с выводами.",
+      "options": [
+        {
+          "label": "Понятно.",
+          "next": null
+        }
+      ]
+    },
+    "lord_intro": {
+      "speaker": "manor_lord",
+      "text": "Горан сказал, что ты надёжный человек. Я не ищу охотника за головами. Я ищу дочь.",
+      "options": [
+        {
+          "label": "Расскажи о ней.",
+          "next": "lord_heir"
+        },
+        {
+          "label": "Чего ты ждёшь от меня?",
+          "next": "lord_request"
+        },
+        {
+          "label": "Что мне заплатят?",
+          "next": "lord_pay"
+        },
+        {
+          "label": "Покажи дорогу.",
+          "next": "lord_authorize"
+        },
+        {
+          "label": "Вернусь позже.",
+          "next": null
+        }
+      ]
+    },
+    "lord_heir": {
+      "speaker": "manor_lord",
+      "text": "Мира хотела вернуть нашему дому доброе имя. Она нашла старую реликвию. После той ночи усадьба опустела. Я уверен, что она всё ещё там.",
+      "options": [
+        {
+          "label": "Назад",
+          "next": "lord_intro"
+        }
+      ]
+    },
+    "lord_request": {
+      "speaker": "manor_lord",
+      "text": "Если то существо — Мира, верни её. В часовне хранились записи о старых обрядах. Ищи их, прежде чем решишь, как поступить.",
+      "options": [
+        {
+          "label": "Назад",
+          "next": "lord_intro"
+        }
+      ]
+    },
+    "lord_pay": {
+      "speaker": "manor_lord",
+      "text": "За возвращение Миры — пятнадцать золотых и зелье. Если останется только избавить деревню от угрозы, получишь пять.",
+      "options": [
+        {
+          "label": "Назад",
+          "next": "lord_intro"
+        }
+      ]
+    },
+    "lord_authorize": {
+      "speaker": "manor_lord",
+      "text": "Иди через бор. У развилки увидишь старую каменную стену. Я распоряжусь открыть проход. Запомни: я прошу спасти её.",
+      "options": [
+        {
+          "label": "Я понял.",
+          "next": null,
+          "effect": "authorize"
+        }
+      ]
+    },
+    "lord_active": {
+      "speaker": "manor_lord",
+      "text": "В часовне могут быть ответы. Пожалуйста, не оставляй Миру там.",
+      "options": [
+        {
+          "label": "Продолжу поиски.",
+          "next": null
+        }
+      ]
+    },
+    "diary": {
+      "speaker": "narration",
+      "text": "Запись Миры. Савелий снова прислал предложение уступить усадьбу. Я отказалась. Сегодня попробую открыть реликвию в часовне. Если что-то пойдёт не так, пусть отец не винит себя.",
+      "options": [
+        {
+          "label": "Закрыть",
+          "next": null,
+          "effect": "read_diary"
+        }
+      ]
+    },
+    "inscription": {
+      "speaker": "narration",
+      "text": "На камне изображены три печати. Надпись гласит: когда проклятая форма ослабевает, можно пробудить одну печать. Три пробуждённые печати разорвут чары. Если обычная игровая победа наступит раньше, спасти наследницу не удастся.",
+      "options": [
+        {
+          "label": "Запомнить",
+          "next": null,
+          "effect": "read_inscription"
+        }
+      ]
+    },
+    "rival_intro": {
+      "speaker": "manor_rival",
+      "text": "Мы оба понимаем, что у этой усадьбы нет будущего. Я предложу тебе более простое дело: вернись в деревню и оставь её в покое.",
+      "options": [
+        {
+          "label": "Зачем тебе это?",
+          "next": "rival_motive"
+        },
+        {
+          "label": "Сколько?",
+          "next": "rival_pay"
+        },
+        {
+          "label": "Нет. Я закончу поручение.",
+          "next": "rival_reject"
+        },
+        {
+          "label": "Согласен.",
+          "next": "rival_confirm"
+        },
+        {
+          "label": "Мне нужно подумать.",
+          "next": null
+        }
+      ]
+    },
+    "rival_motive": {
+      "speaker": "manor_rival",
+      "text": "Земля пропадает. Радомир держится за прошлое, а я могу вернуть сюда людей. Но пока он надеется, сделка невозможна.",
+      "options": [
+        {
+          "label": "Назад",
+          "next": "rival_intro"
+        }
+      ]
+    },
+    "rival_pay": {
+      "speaker": "manor_rival",
+      "text": "Восемь золотых сейчас. Никаких обещаний на потом. Ты прекращаешь расследование.",
+      "options": [
+        {
+          "label": "Назад",
+          "next": "rival_intro"
+        }
+      ]
+    },
+    "rival_confirm": {
+      "speaker": "narration",
+      "text": "Принять 8 золотых и окончательно отказаться от спасения Миры? Задание завершится, награду Радомира получить будет нельзя.",
+      "options": [
+        {
+          "label": "Принять подкуп.",
+          "next": null,
+          "effect": "accept_bribe"
+        },
+        {
+          "label": "Передумал.",
+          "next": "rival_intro"
+        }
+      ]
+    },
+    "rival_reject": {
+      "speaker": "manor_rival",
+      "text": "Что ж. Надеюсь, твоё решение не принесёт деревне новых бед.",
+      "options": [
+        {
+          "label": "Прощай.",
+          "next": null,
+          "effect": "reject_bribe"
+        }
+      ]
+    },
+    "rival_after": {
+      "speaker": "manor_rival",
+      "text": "Мы договорились. Усадьба больше не твоё дело.",
+      "options": [
+        {
+          "label": "Уйти.",
+          "next": null
+        }
+      ]
+    },
+    "rival_refused": {
+      "speaker": "manor_rival",
+      "text": "Ты уже сделал выбор. Больше мне нечего предложить.",
+      "options": [
+        {
+          "label": "Уйти.",
+          "next": null
+        }
+      ]
+    },
+    "chapel_entry": {
+      "speaker": "narration",
+      "text": "На пороге часовни проступают три знака. Войти и начать ночное испытание? Отражай атаки на красном знаке и активируй печати на E. Обычная победа не спасёт Миру.",
+      "options": [
+        {
+          "label": "Войти и дождаться ночи.",
+          "next": null,
+          "effect": "start_encounter"
+        },
+        {
+          "label": "Уйти пока.",
+          "next": null
+        }
+      ]
+    },
+    "heir_intro": {
+      "speaker": "manor_heir",
+      "text": "Колокол стих? Я помню только свет в часовне. Где мой отец?",
+      "options": [
+        {
+          "label": "Он ждёт тебя.",
+          "next": "heir_reply"
+        },
+        {
+          "label": "Ты в безопасности.",
+          "next": "heir_reply"
+        }
+      ]
+    },
+    "heir_reply": {
+      "speaker": "manor_heir",
+      "text": "Спасибо. Я немного отдохну здесь, потом вернусь к нему. Скажи, что я жива.",
+      "options": [
+        {
+          "label": "Скажу.",
+          "next": null,
+          "effect": "speak_heir"
+        }
+      ]
+    },
+    "heir_repeat": {
+      "speaker": "manor_heir",
+      "text": "Передай отцу, что со мной всё в порядке.",
+      "options": [
+        {
+          "label": "Хорошо.",
+          "next": null
+        }
+      ]
+    },
+    "lord_need_heir": {
+      "speaker": "manor_lord",
+      "text": "Ты видел Миру? Мне важно знать, что она может говорить и узнаёт людей.",
+      "options": [
+        {
+          "label": "Вернусь в часовню.",
+          "next": null
+        }
+      ]
+    },
+    "lord_rescued": {
+      "speaker": "manor_lord",
+      "text": "Значит, она вернулась. Я уже не надеялся услышать эту новость. Вот обещанная плата.",
+      "options": [
+        {
+          "label": "Принять награду.",
+          "next": null,
+          "effect": "claim_rescue_reward"
+        },
+        {
+          "label": "Вернусь позже.",
+          "next": null
+        }
+      ]
+    },
+    "lord_defeated": {
+      "speaker": "manor_lord",
+      "text": "Я надеялся на другой исход. Но деревня больше не под угрозой. Я выполню обещание.",
+      "options": [
+        {
+          "label": "Принять пять золотых.",
+          "next": null,
+          "effect": "claim_defeat_reward"
+        },
+        {
+          "label": "Вернусь позже.",
+          "next": null
+        }
+      ]
+    },
+    "lord_bribed": {
+      "speaker": "manor_lord",
+      "text": "Я узнал о твоей договорённости с Савелием. Нам больше не о чем говорить.",
+      "options": [
+        {
+          "label": "Уйти.",
+          "next": null
+        }
+      ]
+    },
+    "lord_complete_rescued": {
+      "speaker": "manor_lord",
+      "text": "Мира понемногу приходит в себя. Спасибо, что дал нашему дому ещё один шанс.",
+      "options": [
+        {
+          "label": "До свидания.",
+          "next": null
+        }
+      ]
+    },
+    "lord_complete_defeated": {
+      "speaker": "manor_lord",
+      "text": "Я распоряжусь закрыть усадьбу. Оставь меня, пожалуйста.",
+      "options": [
+        {
+          "label": "Уйти.",
+          "next": null
+        }
+      ]
+    },
+    "steward_rescued": {
+      "speaker": "manor_steward",
+      "text": "Колокольный звон прекратился. Люди снова смогут ходить по старой тропе.",
+      "options": [
+        {
+          "label": "Рад слышать.",
+          "next": null
+        }
+      ]
+    },
+    "steward_defeated": {
+      "speaker": "manor_steward",
+      "text": "Угроза миновала, но Радомиру теперь нелегко. Надеюсь, деревня успокоится.",
+      "options": [
+        {
+          "label": "Понятно.",
+          "next": null
+        }
+      ]
+    },
+    "steward_bribed": {
+      "speaker": "manor_steward",
+      "text": "Мне сказали, ты отказался от дела. Жаль. Я рассчитывал, что ты доведёшь его до конца.",
+      "options": [
+        {
+          "label": "Уйти.",
+          "next": null
+        }
+      ]
+    },
+    "reward_no_space": {
+      "speaker": "narration",
+      "text": "Награда пока не помещается в инвентарь. Освободи место и вернись. Ничего не было выдано.",
+      "options": [
+        {
+          "label": "Понятно.",
+          "next": null
+        }
+      ]
+    },
+    "reward_save_error": {
+      "speaker": "narration",
+      "text": "Не удалось сохранить результат. Награда не выдана. Попробуй ещё раз.",
+      "options": [
+        {
+          "label": "Понятно.",
+          "next": null
+        }
+      ]
+    }
+  }
+}

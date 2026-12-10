@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://characters/villagers/mira.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/characters/fantasy_outfits/Female_Peasant.gltf" id="2_peasant"]
+
+[sub_resource type="CapsuleShape3D" id="Body"]
+radius = 0.23
+height = 1.68
+
+[node name="Mira" type="StaticBody3D"]
+collision_mask = 0
+script = ExtResource("1_script")
+
+[node name="Peasant" parent="." instance=ExtResource("2_peasant")]
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.84, 0)
+shape = SubResource("Body")
+
+[node name="Focus" type="Marker3D" parent="."]
+position = Vector3(0, 1.60, 0.10)
+
+[node name="Nameplate" type="Label3D" parent="."]
+position = Vector3(0, 2.02, 0)
+billboard = 1
+modulate = Color(1, 0.84, 0.56, 1)
+text = "Мира"
+font_size = 38
+pixel_size = 0.0039

@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://characters/monster/monster.tscn" id="1_base"]
+
+[node name="ManorCreature" instance=ExtResource("1_base")]
+appearance_path = "res://assets/characters/bestiary_dungeon_monsters/Puglin.glb"
+model_scale = 2.4
+body_height = 2.28
+body_radius = 0.73
+drops_loot = false

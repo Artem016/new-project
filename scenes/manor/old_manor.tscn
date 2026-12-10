@@ -1,0 +1,122 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/manor/manor.gd" id="1_manor"]
+[ext_resource type="PackedScene" path="res://scenes/environment/trail_exit.tscn" id="2_exit"]
+[ext_resource type="ArrayMesh" path="res://assets/environment/ultimate_modular_ruins/Doors_GothicArch.obj" id="3_door"]
+[ext_resource type="Shader" path="res://scenes/swamp/swamp_ground.gdshader" id="4_ground"]
+[ext_resource type="Texture2D" path="res://assets/environment/terrain_noise.png" id="5_noise"]
+[ext_resource type="PackedScene" path="res://assets/environment/fantasy_props_megakit/gltf/Book_Simplified_Single.gltf" id="6_diary"]
+[ext_resource type="ArrayMesh" path="res://assets/environment/ultimate_modular_ruins/Floor_Standard.obj" id="7_inscription"]
+[ext_resource type="Script" path="res://scenes/manor/manor_encounter.gd" id="8_encounter"]
+[ext_resource type="PackedScene" path="res://scenes/manor/manor_seal.tscn" id="9_seal"]
+
+[sub_resource type="ShaderMaterial" id="Ground"]
+shader = ExtResource("4_ground")
+shader_parameter/ground_noise = ExtResource("5_noise")
+shader_parameter/forest_floor = 1.0
+
+[sub_resource type="BoxShape3D" id="ClosedDoor"]
+size = Vector3(2.42, 3.14, 0.4)
+
+[node name="OldManor" type="Node3D"]
+script = ExtResource("1_manor")
+terrain_material = SubResource("Ground")
+half_width = 23
+half_depth = 17
+
+[node name="TrailExit" parent="." instance=ExtResource("2_exit")]
+position = Vector3(-19, 0, 0)
+rotation = Vector3(0, 3.141593, 0)
+
+[node name="Destination" parent="TrailExit" index="4"]
+text = "Сосновый бор"
+
+[node name="Houses" type="Node3D" parent="."]
+
+[node name="Masonry" type="StaticBody3D" parent="."]
+collision_layer = 4
+collision_mask = 0
+
+[node name="ChapelDoor" type="StaticBody3D" parent="."]
+position = Vector3(8, 0, -6)
+collision_layer = 4
+collision_mask = 0
+
+[node name="Door" type="MeshInstance3D" parent="ChapelDoor"]
+mesh = ExtResource("3_door")
+
+[node name="Collision" type="CollisionShape3D" parent="ChapelDoor"]
+position = Vector3(0, 1.57, 0)
+shape = SubResource("ClosedDoor")
+
+[node name="Nameplate" type="Label3D" parent="ChapelDoor"]
+position = Vector3(0, 3.50, 0.24)
+billboard = 1
+modulate = Color(0.94, 0.84, 0.63, 1)
+text = "Часовня"
+font_size = 41
+pixel_size = 0.0040
+
+[node name="ChapelEntry" type="Marker3D" parent="."]
+position = Vector3(8, 1.42, -5.56)
+
+[node name="Diary" type="Marker3D" parent="."]
+position = Vector3(12.1, 0.88, 2.90)
+
+[node name="Book" parent="Diary" instance=ExtResource("6_diary")]
+position = Vector3(0.115, 0, 0)
+rotation = Vector3(0, 0, 1.570796)
+scale = Vector3(1.15, 1.15, 1.15)
+
+[node name="Inscription" type="Marker3D" parent="."]
+position = Vector3(5, 1.43, -5.61)
+
+[node name="Stone" type="MeshInstance3D" parent="Inscription"]
+position = Vector3(0, 0, -0.29)
+rotation = Vector3(1.570796, 0, 0)
+scale = Vector3(0.47, 0.21, 0.33)
+mesh = ExtResource("7_inscription")
+
+[node name="Engraving" type="Label3D" parent="Inscription"]
+position = Vector3(0, 0, -0.269)
+modulate = Color(0.85, 0.72, 0.53, 1)
+text = "ТРИ ПЕЧАТИ"
+font_size = 30
+pixel_size = 0.0025
+
+[node name="SaveliySpawn" type="Marker3D" parent="."]
+position = Vector3(-5, 0.03, 3.2)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="NightCheckpoint" type="Marker3D" parent="."]
+position = Vector3(8, 0, -4.08)
+rotation = Vector3(0, 3.141593, 0)
+
+[node name="MiraSpawn" type="Marker3D" parent="."]
+position = Vector3(8, 0.01, -11.9)
+
+[node name="Encounter" type="Node3D" parent="."]
+script = ExtResource("8_encounter")
+
+[node name="HeroStart" type="Marker3D" parent="Encounter"]
+position = Vector3(8, 0.06, -7.86)
+rotation = Vector3(0, 3.141593, 0)
+
+[node name="CreatureStart" type="Marker3D" parent="Encounter"]
+position = Vector3(8, 0, -12.1)
+
+[node name="SealWest" parent="Encounter" instance=ExtResource("9_seal")]
+position = Vector3(3.2, 0.05, -9.8)
+
+[node name="SealEast" parent="Encounter" instance=ExtResource("9_seal")]
+position = Vector3(12.8, 0.05, -9.8)
+
+[node name="SealNorth" parent="Encounter" instance=ExtResource("9_seal")]
+position = Vector3(8, 0.05, -14.2)
+
+[node name="SealWindow" type="Timer" parent="Encounter"]
+process_callback = 0
+wait_time = 6.0
+one_shot = true
+
+[editable path="TrailExit"]

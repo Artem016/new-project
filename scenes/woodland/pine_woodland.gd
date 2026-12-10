@@ -2,14 +2,21 @@
 extends "res://scenes/environment/location.gd"
 
 const NatureScatter = preload("res://scenes/environment/nature_scatter.gd")
+const ManorTrail = preload("res://scenes/manor/manor_trail.gd")
+const TrailSign = preload("res://scenes/environment/trail_exit.tscn")
+const MANOR_TRAIL_POSITION := Vector3(45, 0, -13)
 
 var random := RandomNumberGenerator.new()
+var show_manor_trail := false
+var manor_trail: ManorTrail
 
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 	super._ready()
+	if show_manor_trail:
+		build_manor_trail()
 	random.seed = 41973
 	var nature := NatureScatter.new()
 	nature.name = "Nature"
@@ -25,7 +32,9 @@ func _ready() -> void:
 				continue
 			var trees := NatureScatter.COMMON_TREES if (column + row) % 4 == 0 else NatureScatter.PINES
 			var height := random.randf_range(3.9, 7.9)
-			nature.place(trees[(column * 2 + row) % trees.size()], point, height, random.randf_range(0.0, TAU), true)
+			var yaw := random.randf_range(0.0, TAU)
+			if not is_on_manor_path(point):
+				nature.place(trees[(column * 2 + row) % trees.size()], point, height, yaw, true)
 
 	plant(nature, NatureScatter.GRASSES, 155, 0.27, 0.77, 3.0, 13.0)
 	plant(nature, NatureScatter.BUSHES, 56, 0.42, 0.98, 4.5, 34.0)
@@ -43,7 +52,27 @@ func plant(nature: NatureScatter, variants: Array[String], count: int, min_heigh
 		var z := trail_z(x) + side * random.randf_range(near_trail, far_trail)
 		var point := Vector2(x, z)
 		if not is_near_house(point):
-			nature.place(variants[index % variants.size()], point, random.randf_range(min_height, max_height), random.randf_range(0.0, TAU))
+			var height := random.randf_range(min_height, max_height)
+			var yaw := random.randf_range(0.0, TAU)
+			if not is_on_manor_path(point):
+				nature.place(variants[index % variants.size()], point, height, yaw)
+
+
+func build_manor_trail() -> void:
+	var gate_scene := load("res://scenes/manor/manor_trail.tscn") as PackedScene
+	manor_trail = gate_scene.instantiate() as ManorTrail
+	manor_trail.position = ground_position(MANOR_TRAIL_POSITION)
+	add_child(manor_trail)
+
+	var sign := TrailSign.instantiate() as Node3D
+	sign.position = ground_position(Vector3(MANOR_TRAIL_POSITION.x + 2.8, 0, trail_z(MANOR_TRAIL_POSITION.x) - 2.2))
+	var destination := sign.get_node("Destination") as Label3D
+	destination.text = "Тропа к поместью"
+	add_child(sign)
+
+
+func is_on_manor_path(point: Vector2) -> bool:
+	return show_manor_trail and absf(point.x - MANOR_TRAIL_POSITION.x) < 4.2 and point.y > MANOR_TRAIL_POSITION.z - 1.8 and point.y < trail_z(MANOR_TRAIL_POSITION.x) + 1.0
 
 
 func ungraded_relief(point: Vector2) -> float:

@@ -30,6 +30,11 @@ func _draw() -> void:
 		draw_line(Vector2(bounds.position.x, z), Vector2(bounds.end.x, z), GRID_COLOR, 0.12)
 	for house in location.house_outlines:
 		draw_colored_polygon(location.house_outlines[house], house_color(house))
+	for outline in location.structure_outlines:
+		draw_colored_polygon(outline, Color(0.35, 0.35, 0.34))
+		var boundary := outline.duplicate()
+		boundary.append(boundary[0])
+		draw_polyline(boundary, Color(0.49, 0.47, 0.40), 0.12)
 
 
 func house_color(house: WorldLocation.VillageHouse) -> Color:

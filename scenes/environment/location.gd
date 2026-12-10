@@ -11,6 +11,8 @@ const HOUSE_CLEARANCE := 5.1
 
 @export var terrain_material: Material
 @export var terrain: TerrainData
+@export var half_width := HALF_WIDTH
+@export var half_depth := HALF_DEPTH
 @export var dialogue_partner: Node3D
 @export var elder: Node3D
 @export var elder_monster_spawn: Marker3D
@@ -20,6 +22,7 @@ const HOUSE_CLEARANCE := 5.1
 @onready var houses: Node3D = $Houses
 
 var water_outlines: Array[PackedVector2Array] = []
+var structure_outlines: Array[PackedVector2Array] = []
 var house_outlines: Dictionary[VillageHouse, PackedVector2Array] = {}
 var house_pads: Array[Vector3] = []
 var house_models: Dictionary[String, PackedScene] = {}
@@ -124,13 +127,13 @@ func hill(point: Vector2, center: Vector2, radius: Vector2) -> float:
 
 
 func ground_position(point: Vector3) -> Vector3:
-	var x := clampf(point.x + HALF_WIDTH, 0.0, HALF_WIDTH * 2.0)
-	var z := clampf(point.z + HALF_DEPTH, 0.0, HALF_DEPTH * 2.0)
-	var column := mini(floori(x), HALF_WIDTH * 2 - 1)
-	var row := mini(floori(z), HALF_DEPTH * 2 - 1)
+	var x := clampf(point.x + half_width, 0.0, half_width * 2.0)
+	var z := clampf(point.z + half_depth, 0.0, half_depth * 2.0)
+	var column := mini(floori(x), half_width * 2 - 1)
+	var row := mini(floori(z), half_depth * 2 - 1)
 	var u := x - column
 	var v := z - row
-	var stride := HALF_WIDTH * 2 + 1
+	var stride := half_width * 2 + 1
 	var index := row * stride + column
 	var heights := terrain.heights
 	# Match the diagonal used by the collision mesh.
@@ -142,8 +145,8 @@ func ground_position(point: Vector3) -> Vector3:
 
 
 func build_ground(data: TerrainData) -> ArrayMesh:
-	var stride := HALF_WIDTH * 2 + 1
-	var rows := HALF_DEPTH * 2 + 1
+	var stride := half_width * 2 + 1
+	var rows := half_depth * 2 + 1
 	var vertices := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var indices := PackedInt32Array()
@@ -155,7 +158,7 @@ func build_ground(data: TerrainData) -> ArrayMesh:
 	var triangle_index := 0
 	for row in range(rows):
 		for column in range(stride):
-			var point := Vector2(column - HALF_WIDTH, row - HALF_DEPTH)
+			var point := Vector2(column - half_width, row - half_depth)
 			var index := row * stride + column
 			heights[index] = relief(point)
 			vertices[index] = Vector3(point.x, heights[index], point.y)
